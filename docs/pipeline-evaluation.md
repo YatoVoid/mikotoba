@@ -5,7 +5,7 @@ Short answer: no for furigana, yes for pronunciation of text that already has fu
 ## Method
 
 - Reference: Genesis 1:1 to 25:18 of the 文語訳, 677 verses, where a published ruby edition exists (Japanese Wikisource, from the 1953 print). Later books have no published ruby edition, so there is nothing to compare against there.
-- The CrossWire module and the Wikisource page share a lineage, so agreement between them is not independent proof that the ruby is right. The printed edition is the reference, and neither copy has been checked against paper.
+- The CrossWire module and the Wikisource page share a lineage, so agreement between them is not independent proof that the ruby is right. The printed edition is the reference. This comparison did not use paper. A later scan check is described in `docs/ruby-scan-check.md`.
 - Test input: each verse with all ruby removed, which is what an automatic furigana tool would see.
 - Tagger: MeCab through fugashi with UniDic for Modern Literary Japanese 1603 (近代文語UniDic).
 - Unit: each token that contains kanji. A token is compared only if the tokenizer kept the printed ruby spans whole.

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import overrides from '../../../pipeline/overrides.json'
 import { books, bookOrder } from './books'
 import { japaneseChunks } from './chunks'
 import {
@@ -50,7 +51,7 @@ describe('manifest', () => {
 
   it('documents every ruby override the build applied', () => {
     const bungo = translations.find((t) => t.id === DEFAULT_JAPANESE) as unknown as { rubyOverrides: Array<{ key: string; reason: string }> }
-    expect(bungo.rubyOverrides).toHaveLength(8)
+    expect(bungo.rubyOverrides.map((o) => o.key).sort()).toEqual(overrides.map((o) => o.key).sort())
     for (const o of bungo.rubyOverrides) expect(o.reason.length, o.key).toBeGreaterThan(10)
   })
 })
