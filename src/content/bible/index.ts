@@ -1,6 +1,6 @@
-import webData from './web.json'
-import kjvData from './kjv.json'
-import bungoData from './bungo.json'
+import webData from './web.json' with { type: 'json' }
+import kjvData from './kjv.json' with { type: 'json' }
+import bungoData from './bungo.json' with { type: 'json' }
 import { bookOrder, books } from './books'
 
 export interface Translation {

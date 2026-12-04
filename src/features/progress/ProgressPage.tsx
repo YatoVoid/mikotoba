@@ -42,7 +42,7 @@ export function ProgressPage() {
         <h1>Progress</h1>
         <p className="muted">
           Overall {Math.round(overallProgress(summaries) * 100)}% of the available material is known (young or mature).
-          Last 7 days: {recent.length} reviews, {recent.length === 0 ? 'no' : Math.round((correct / recent.length) * 100)}{recent.length === 0 ? '' : '%'} answered correctly.
+          {recent.length === 0 ? ' No reviews in the last 7 days.' : ` Last 7 days: ${recent.length} reviews, ${Math.round((correct / recent.length) * 100)}% answered correctly.`}
         </p>
       </div>
       <ul className="legend small muted" role="list">

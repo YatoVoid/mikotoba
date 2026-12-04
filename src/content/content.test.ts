@@ -5,7 +5,7 @@ import { plainText } from '../domain/ruby'
 import { allVocab, units } from './foundations'
 import { kanjiEntries, kanjiLessons } from './kanji'
 import { allKana, kanaLessons } from './kana'
-import strokes from './strokes.json'
+import strokes from './strokes.json' with { type: 'json' }
 
 const strip = (s: string) => s.replace(/[\s　]/g, '')
 

@@ -26,7 +26,7 @@
   min-height: 2.75rem; padding: 0 var(--space-4);
   border: 1px solid var(--ink-soft); border-radius: var(--radius);
   background: transparent; color: var(--ink);
-  text-decoration: none; cursor: pointer; font-weight: 600;
+  text-decoration: none; cursor: pointer; font-weight: 600; white-space: nowrap;
 }
 .btn:hover:not(:disabled) { background: var(--mark); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -39,7 +39,7 @@
 .list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
 .list__row {
   display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
-  padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); min-height: 3.25rem;
+  padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); min-height: 3.25rem; flex-wrap: wrap;
 }
 .list__row[data-state='done'] .list__link { color: var(--ink-soft); }
 .list__link { color: var(--ink); text-decoration: none; flex: 1; padding: var(--space-2) 0; }
@@ -130,7 +130,7 @@
 .chunks td.jp { font-size: 1.25rem; line-height: 2.2; white-space: nowrap; }
 .chunks__romaji { display: block; }
 
-.blank { font: inherit; border: 0; border-bottom: 2px solid var(--ink-soft); background: var(--mark); color: inherit; border-radius: 2px; padding: 0 0.2em; }
+.blank { margin-inline: 0.15em; font: inherit; border: 0; border-bottom: 2px solid var(--ink-soft); background: var(--mark); color: inherit; border-radius: 2px; padding: 0 0.2em; }
 .blank--input { background: var(--surface); border-bottom-color: var(--accent); outline-offset: 0; text-align: center; min-width: 3ch; font-family: var(--font-ui); }
 .blank--slot { cursor: pointer; min-width: 4ch; }
 .blank--slot.is-filled { background: var(--surface); border-bottom-color: var(--accent); }

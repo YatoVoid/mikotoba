@@ -50,3 +50,44 @@ export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(1)
 }
+
+interface SeedCard {
+  id: string
+  track: string
+  facet: 'recognition' | 'recall'
+  subject: string
+  stability: number
+  reps: number
+}
+
+export async function seed(page: Page, options: { lessons?: string[]; cards?: SeedCard[] }) {
+  const now = Date.now()
+  const snapshot = {
+    app: 'mikotoba',
+    schemaVersion: 1,
+    exportedAt: now,
+    cards: (options.cards ?? []).map((c) => ({
+      ...c, createdAt: now - 1e9, due: now - 1000, difficulty: 5, scheduled_days: Math.round(c.stability),
+      learning_steps: 0, lapses: 0, state: 2, last_review: now - 1e8,
+    })),
+    logs: [],
+    lessons: (options.lessons ?? []).map((id) => ({ id, completedAt: now - 1e9 })),
+    settings: [],
+  }
+  page.once('dialog', (d) => void d.accept())
+  await page.goto('/#/settings')
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'seed.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(snapshot)),
+  })
+  await expect(page.getByText(/Imported \d+ cards/)).toBeVisible()
+}
+
+export const verseCard = (key: string, language: 'en' | 'ja', stability: number, reps: number): SeedCard => ({
+  id: `verse-${language}:${key}:recite`, track: `verse-${language}`, facet: 'recall', subject: key, stability, reps,
+})
+
+export const tilePlain = (el: Element) => {
+  const clone = el.cloneNode(true) as Element
+  clone.querySelectorAll('rt, rp').forEach((n) => n.remove())
+  return clone.textContent?.trim() ?? ''
+}

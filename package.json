@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b --noEmit",
-    "content": "node scripts/build-bible.mjs && node scripts/build-strokes.mjs"
+    "content": "node scripts/build-bible.mjs && node scripts/build-strokes.mjs",
+    "e2e": "playwright test",
+    "test:all": "vitest run && playwright test"
   },
   "dependencies": {
     "@fontsource/noto-sans-jp": "^5.3.1",
@@ -39,5 +41,8 @@
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

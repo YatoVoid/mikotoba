@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/schema'
 import { defaultSettings, loadSettings, saveSetting, type Settings } from '../db/settings'
@@ -13,8 +13,26 @@ const SettingsContext = createContext<SettingsContextValue | null>(null)
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const stored = useLiveQuery(() => loadSettings(db), [])
-  const settings = stored ?? defaultSettings
-  const update = useCallback(<K extends keyof Settings>(key: K, value: Settings[K]) => saveSetting(db, key, value), [])
+  const [pending, setPending] = useState<Partial<Settings>>({})
+  const settings = useMemo(() => ({ ...(stored ?? defaultSettings), ...pending }), [stored, pending])
+
+  const update = useCallback(async <K extends keyof Settings>(key: K, value: Settings[K]) => {
+    setPending((current) => ({ ...current, [key]: value }))
+    try {
+      await saveSetting(db, key, value)
+    } catch (error) {
+      setPending(({ [key]: _discarded, ...rest }) => rest)
+      throw error
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!stored) return
+    setPending((current) => {
+      const stillPending = Object.entries(current).filter(([key, value]) => stored[key as keyof Settings] !== value)
+      return stillPending.length === Object.keys(current).length ? current : Object.fromEntries(stillPending)
+    })
+  }, [stored])
 
   useEffect(() => {
     const dark = window.matchMedia('(prefers-color-scheme: dark)')

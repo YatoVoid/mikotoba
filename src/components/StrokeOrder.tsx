@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import strokeData from '../content/strokes.json'
+import strokeData from '../content/strokes.json' with { type: 'json' }
 
 const strokes = strokeData as Record<string, string[]>
 
