@@ -53,5 +53,10 @@
   {"key": "JER.46.28", "find": "{汝|んぢ}", "replace": "{汝|なんぢ}", "reason": "CrossWire reads んぢ. The 1937 Japan Bible Society print reads なんぢ (NDL pid 3456426, image R0000540)."},
   {"key": "JER.51.36", "find": "{泉|いずみ}", "replace": "{泉|いづみ}", "reason": "CrossWire reads いずみ. The 1937 Japan Bible Society print reads いづみ (NDL pid 3456426, image R0000545)."},
   {"key": "MIC.7.2", "find": "{直|なお}", "replace": "{直|なほ}", "reason": "CrossWire reads なお. The 1937 Japan Bible Society print reads なほ (NDL pid 3456426, image R0000617)."},
-  {"key": "1TI.2.5", "find": "{間|あいだ}", "replace": "{間|あひだ}", "reason": "CrossWire reads あいだ. The 1937 Japan Bible Society print reads あひだ (NDL pid 1030419, image R0001022)."}
+  {"key": "1TI.2.5", "find": "{間|あいだ}", "replace": "{間|あひだ}", "reason": "CrossWire reads あいだ. The 1937 Japan Bible Society print reads あひだ (NDL pid 1030419, image R0001022)."},
+  {"key": "GEN.11.6", "find": "{得|う}", "replace": "{得|え}", "reason": "CrossWire reads う. The 1937 Japan Bible Society print reads え (NDL pid 3456426, image R0000010)."},
+  {"key": "DEU.28.41", "find": "{擧|もう}", "replace": "{擧|まう}", "reason": "CrossWire reads もう. The 1937 Japan Bible Society print reads まう (NDL pid 3456426, image R0000151)."},
+  {"key": "DEU.28.43", "find": "{中間|うち}", "replace": "{中間|なか}", "reason": "CrossWire reads うち. The 1937 Japan Bible Society print reads なか (NDL pid 3456426, image R0000151)."},
+  {"key": "DEU.28.45", "find": "{聽|きく}", "replace": "{聽|きき}", "reason": "CrossWire reads きく. The 1937 Japan Bible Society print reads きき (NDL pid 3456426, image R0000151)."},
+  {"key": "MAT.23.27", "find": "{美|うるわ}", "replace": "{美|うつく}", "reason": "CrossWire reads うるわ. The 1937 Japan Bible Society print reads うつく (NDL pid 1030419, image R0000830)."}
 ]

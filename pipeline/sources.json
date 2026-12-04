@@ -35,7 +35,7 @@
     "module": "JapBungo",
     "license": "Public domain. Meiji Old Testament (1887) and Taisho New Testament (1917), text of the 1953 and 1950 printings. CrossWire distributes the module as Public Domain.",
     "source": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JapBungo",
-    "textSource": "http://bible.salterrae.net/",
+    "textSource": "https://web.archive.org/web/20201229011109/http://bible.salterrae.net/",
     "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapBungo.zip"
   },
   "analysis": {

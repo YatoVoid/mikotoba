@@ -41,4 +41,4 @@ python3 -m unittest discover -s pipeline/tests      # or: npm run content:test
 
 ## Known source defects (fixed in `overrides.json`)
 
-55 ruby transcription errors in the CrossWire module. 47 are wrong readings confirmed against page scans (`docs/ruby-scan-check.md`). The other eight are markup defects: five stray backticks (GEN.24.38, LEV.21.10, 1SA.28.8, NEH.6.6, NEH.12.37), one corrupt reading (1SA.31.4, the mark is dropped, not guessed), one span that swallows a following kana (1KI.11.33) and one with broken bracket markup (2SA.6.13). Three verses are empty in the source (EXO.7.25, 2SA.19.25, 2CH.2.13) and stay empty.
+60 ruby transcription errors in the CrossWire module. 52 are wrong readings confirmed against page scans (`docs/ruby-scan-check.md`). The other eight are markup defects: five stray backticks (GEN.24.38, LEV.21.10, 1SA.28.8, NEH.6.6, NEH.12.37), one corrupt reading (1SA.31.4, the mark is dropped, not guessed), one span that swallows a following kana (1KI.11.33) and one with broken bracket markup (2SA.6.13). Three verses are empty in the source (EXO.7.25, 2SA.19.25, 2CH.2.13) and stay empty.
