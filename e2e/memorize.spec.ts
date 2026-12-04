@@ -193,6 +193,15 @@ test.describe('Any passage', () => {
     await answerFeedback(page, /Correct\./)
   })
 
+  test('the Japanese reading step shows dictionary meanings with their attribution', async ({ page }) => {
+    await seed(page, { lessons: hiraganaBasics })
+    await page.goto('/#/memorize/ROM-8-28-28/ja')
+    await expect(page.locator('th', { hasText: 'Dictionary' })).toHaveCount(1)
+    await expect(page.getByText('god; deity').first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'JMdict' })).toBeVisible()
+    await expect(page.locator('th', { hasText: 'Meaning' })).toHaveCount(0)
+  })
+
   test('rejects ranges that do not exist', async ({ page }) => {
     await page.goto('/#/memorize/ROM-8-30-28/en')
     await expect(page.getByText(/not found|does not exist|no such/i).first()).toBeVisible()

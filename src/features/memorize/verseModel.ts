@@ -1,5 +1,5 @@
 import { DEFAULT_ENGLISH, DEFAULT_JAPANESE, chapterKeys, translationById, verseText } from '../../content/bible'
-import { japaneseChunks } from '../../content/bible/chunks'
+import { japaneseChunks, type ChunkWord } from '../../content/bible/chunks'
 import { characterSimilarity, normalizeWord, splitWords, wordSimilarity } from '../../domain/recall'
 import { normalizeKanaAnswer, sameReading } from '../../domain/romaji'
 import { plainText, writtenReading } from '../../domain/ruby'
@@ -13,6 +13,7 @@ export interface VerseUnit {
   say?: string
   gloss?: string
   machine?: boolean
+  words?: ChunkWord[]
   accepted: string[]
 }
 
@@ -46,6 +47,7 @@ export function verseModel(key: string, language: VerseLanguage, choice: Transla
     say: chunk.say,
     gloss: chunk.en,
     machine: chunk.origin === 'machine',
+    words: chunk.words,
     accepted: [chunk.say, writtenReading(chunk.ja), plainText(chunk.ja)],
   }))
   return {

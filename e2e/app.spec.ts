@@ -47,6 +47,25 @@ test.describe('Bible reader', () => {
     await expect(page.getByLabel('English')).toHaveValue('asv')
   })
 
+  test('shows dictionary meanings with attribution for machine-analysed verses', async ({ page }) => {
+    await page.goto('/#/bible/ROM/8?v=28')
+    const detail = page.getByLabel('Details for Romans 8:28')
+    await expect(detail.locator('th', { hasText: 'Dictionary' })).toHaveCount(1)
+    await expect(detail.locator('.dictwords').first()).toBeVisible()
+    await expect(detail.getByText('god; deity').first()).toBeVisible()
+    await expect(detail.getByRole('link', { name: 'JMdict' })).toHaveAttribute('href', /edrdg\.org/)
+    await expect(detail.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', 'https://www.edrdg.org/edrdg/license.html')
+    await expect(detail.getByText(/not a translation of this verse/)).toBeVisible()
+  })
+
+  test('curated verses keep their hand-written meanings and no dictionary column', async ({ page }) => {
+    await page.goto('/#/bible/JHN/3?v=16')
+    const detail = page.getByLabel('Details for John 3:16')
+    await expect(detail.locator('th', { hasText: 'Meaning' })).toHaveCount(1)
+    await expect(detail.locator('th', { hasText: 'Dictionary' })).toHaveCount(0)
+    await expect(detail.locator('.dictwords')).toHaveCount(0)
+  })
+
   test('opens a book that is not in the curated passages and shows readings for every verse', async ({ page }) => {
     await page.goto('/#/bible/ROM/8')
     await expect(page.locator('.verse')).toHaveCount(39)
@@ -167,6 +186,31 @@ test.describe('Save for offline', () => {
     await context.setOffline(false)
   })
 
+  test('saving the pronunciation pack makes dictionary meanings work offline', async ({ page, context }) => {
+    await page.goto('/')
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload()
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+    await page.goto('/#/settings')
+    await page.getByRole('button', { name: /Save Japanese pronunciations and word breaks for offline use/ }).click()
+    const row = page.locator('.list__row', { hasText: 'Japanese pronunciations and word breaks' })
+    await expect(row).toContainText('All 67 files saved', { timeout: 60_000 })
+    await context.setOffline(true)
+    await page.goto('/#/bible/ROM/8?v=28')
+    await page.reload()
+    const detail = page.getByLabel('Details for Romans 8:28')
+    await expect(detail.getByText('god; deity').first()).toBeVisible()
+    await expect(detail.getByText(/other translations of this book are not saved for offline use/)).toBeVisible()
+    await context.setOffline(false)
+  })
+
+  test('credits list the dictionary and its licence', async ({ page }) => {
+    await page.goto('/#/settings')
+    const credit = page.locator('li', { hasText: 'Dictionary meanings' })
+    await expect(credit).toContainText('CC BY-SA 4.0')
+    await expect(credit.getByRole('link', { name: 'JMdict project' })).toHaveAttribute('href', /edrdg\.org/)
+  })
+
   test('the bundled WEB and 文語訳 text show as saved once the service worker has installed', async ({ page }) => {
     await page.goto('/')
     await page.evaluate(() => navigator.serviceWorker.ready)
@@ -178,7 +222,7 @@ test.describe('Save for offline', () => {
 })
 
 test.describe('Accessibility', () => {
-  const routes = ['/', '/learn', '/learn/hira-1', '/bible/GEN/1?v=1', '/search?t=kjv&q=love&s=1JN', '/bible/ROM/8', '/progress', '/settings', '/memorize/gen-1-1-5/en', '/memorize/ROM-8-28-34/en', '/learn/copula']
+  const routes = ['/', '/learn', '/learn/hira-1', '/bible/GEN/1?v=1', '/search?t=kjv&q=love&s=1JN', '/bible/ROM/8?v=28', '/progress', '/settings', '/memorize/gen-1-1-5/en', '/memorize/ROM-8-28-34/en', '/learn/copula']
   for (const theme of ['light', 'dark'] as const) {
     test(`no axe violations in ${theme} theme`, async ({ page }) => {
       await page.goto('/#/settings')

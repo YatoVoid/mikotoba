@@ -6,8 +6,14 @@ export interface BookData {
 }
 
 export interface AnalysisData {
-  verses: Record<string, Array<[number, string]>>
+  verses: Record<string, Array<[number, string] | [number, string, string[]]>>
 }
+
+export interface GlossData {
+  entries: Record<string, [string, string]>
+}
+
+export const GLOSSARY_PATH = 'jmdict/glosses'
 
 export type DataLoader = (path: string) => Promise<unknown>
 
@@ -51,6 +57,7 @@ export const analysisPath = (bookId: string) => `bungo-analysis/${bookId}`
 
 export const loadBook = (translationId: string, bookId: string) => load<BookData>(textPath(translationId, bookId))
 export const loadAnalysis = (bookId: string) => load<AnalysisData>(analysisPath(bookId))
+export const loadGlossary = () => load<GlossData>(GLOSSARY_PATH)
 
 export const splitKey = (key: string): { bookId: string; local: string } => {
   const dot = key.indexOf('.')
@@ -73,7 +80,11 @@ export function headingsBefore(translationId: string, key: string): string[] {
   return peek<BookData>(textPath(translationId, bookId))?.headings[local] ?? []
 }
 
-export function analysisBreaks(key: string): Array<[number, string]> | undefined {
+export function glossFor(glossKey: string): [string, string] | undefined {
+  return peek<GlossData>(GLOSSARY_PATH)?.entries[glossKey]
+}
+
+export function analysisBreaks(key: string): AnalysisData['verses'][string] | undefined {
   const { bookId, local } = splitKey(key)
   return peek<AnalysisData>(analysisPath(bookId))?.verses[local]
 }
@@ -111,4 +122,8 @@ export const useBookData = (requests: ReadonlyArray<readonly [string, string]>) 
 export const useScriptureData = (
   requests: ReadonlyArray<readonly [string, string]>,
   analysisBooks: readonly string[],
-) => useLoaded([...requests.map(([translationId, bookId]) => textPath(translationId, bookId)), ...analysisBooks.map(analysisPath)])
+) => useLoaded([
+  ...requests.map(([translationId, bookId]) => textPath(translationId, bookId)),
+  ...analysisBooks.map(analysisPath),
+  ...(analysisBooks.length > 0 ? [GLOSSARY_PATH] : []),
+])

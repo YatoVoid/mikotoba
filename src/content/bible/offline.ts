@@ -1,7 +1,7 @@
 import manifestData from './manifest.json' with { type: 'json' }
 import { bookOrder } from './books'
-import { dataUrl } from './store'
-import { translations } from './manifest'
+import { GLOSSARY_PATH, dataUrl } from './store'
+import { glossaryInfo, translations } from './manifest'
 
 export const SCRIPTURE_CACHE = 'scripture-data'
 const CONCURRENCY = 4
@@ -11,6 +11,7 @@ export interface OfflinePack {
   id: string
   name: string
   note?: string
+  noun: 'books' | 'files'
   paths: string[]
   bytes: number
 }
@@ -33,15 +34,17 @@ export const offlinePacks: OfflinePack[] = [
   ...translations.map((t) => ({
     id: t.id,
     name: t.name,
+    noun: 'books' as const,
     paths: bookOrder.map((book) => `${t.id}/${book}`),
     bytes: t.gzipBytes ?? 0,
   })),
   {
     id: 'bungo-analysis',
     name: 'Japanese pronunciations and word breaks',
-    note: 'Needed to read or memorize Japanese verses outside the 15 curated ones.',
-    paths: bookOrder.map((book) => `bungo-analysis/${book}`),
-    bytes: analysisBytes,
+    note: 'Needed to read or memorize Japanese verses outside the 15 curated ones. Includes the JMdict dictionary entries.',
+    noun: 'files',
+    paths: [...bookOrder.map((book) => `bungo-analysis/${book}`), GLOSSARY_PATH],
+    bytes: analysisBytes + glossaryInfo.gzipBytes,
   },
 ]
 

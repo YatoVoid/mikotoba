@@ -236,3 +236,7 @@
 .result:hover, .result:focus-visible { background: var(--mark); }
 .result__ref { font-weight: 600; font-size: var(--step--1); color: var(--ink-soft); }
 .result mark { background: color-mix(in srgb, var(--accent) 28%, var(--paper)); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+.dictwords { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+
+.verse[aria-pressed='true'] .verse__num { color: var(--ink); }

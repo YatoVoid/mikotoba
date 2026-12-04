@@ -64,14 +64,14 @@ export function OfflineSection() {
     <section className="stack stack--tight" aria-labelledby="offline-heading">
       <h2 id="offline-heading">Offline reading</h2>
       <p className="muted small">
-        A book opens offline once it has been saved on this device. Each file is saved whole, so a translation is available offline only when all 66 books show as saved.
+        A book opens offline once it has been saved on this device. Each file is saved whole, so a translation is available offline only when all of its books show as saved.
       </p>
       <ul className="list" role="list">
         {offlinePacks.map((pack) => {
           const row = rows[pack.id]
           const saved = row?.saved ?? 0
           const complete = saved === pack.paths.length
-          const label = !row ? 'Checking what is saved' : row.busy ? `Saving ${row.done} of ${pack.paths.length}` : complete ? 'All 66 books saved' : `${saved} of ${pack.paths.length} books saved`
+          const label = !row ? 'Checking what is saved' : row.busy ? `Saving ${row.done} of ${pack.paths.length}` : complete ? `All ${pack.paths.length} ${pack.noun} saved` : `${saved} of ${pack.paths.length} ${pack.noun} saved`
           return (
             <li key={pack.id} className="list__row">
               <span>

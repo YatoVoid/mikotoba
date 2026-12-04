@@ -1,11 +1,17 @@
 import { DEFAULT_JAPANESE } from './index'
 import { bungoNotes } from './notes'
-import { analysisBreaks, verseText } from './store'
+import { analysisBreaks, glossFor, verseText } from './store'
+
+export interface ChunkWord {
+  word: string
+  meaning: string
+}
 
 export interface JapaneseChunk {
   ja: string
   say: string
   en?: string
+  words?: ChunkWord[]
   origin: 'curated' | 'machine'
 }
 
@@ -17,9 +23,13 @@ export function japaneseChunks(key: string): JapaneseChunk[] | undefined {
   if (!text || !breaks) return undefined
   const chunks: JapaneseChunk[] = []
   let start = 0
-  for (const [end, say] of breaks) {
+  for (const [end, say, glossKeys] of breaks) {
     const ja = text.slice(start, end).trim()
-    if (ja) chunks.push({ ja, say, origin: 'machine' })
+    const words = (glossKeys ?? []).flatMap((k) => {
+      const entry = glossFor(k)
+      return entry ? [{ word: entry[0], meaning: entry[1] }] : []
+    })
+    if (ja) chunks.push({ ja, say, origin: 'machine', ...(words.length > 0 ? { words } : {}) })
     start = end
   }
   return chunks

@@ -15,6 +15,8 @@ python3 -m unittest discover -s pipeline/tests      # or: npm run content:test
 
 `analyze.py` needs the UniDic for Modern Literary Japanese (近代文語UniDic) dictionary directory, which is not in the repo and not redistributed here. Download it from https://clrd.ninjal.ac.jp/unidic/en/download_all_en.html (CC BY-NC-SA 4.0) and pass the folder that contains `dicrc`. The generated analysis files are committed, so CI and normal development do not need the dictionary.
 
+`analyze.py` also needs JMdict (CC BY-SA 4.0, EDRDG). Fetch it with `python3 pipeline/glossary.py --download`, which saves `.cache/jmdict/JMdict_e.gz` (60 MB cap, 120 s timeout). Analysis files then carry JMdict entry ids, and `glossary.py` writes `public/data/jmdict/glosses.json` from the referenced ids only. Output is byte-identical for the same JMdict file. JMdict changes monthly and its licence expects users to keep up with updates, so rerun both steps periodically.
+
 `evaluate.py <dictionary> --out file.json` reruns the Genesis comparison described in `docs/pipeline-evaluation.md`.
 
 ## Steps
@@ -26,6 +28,8 @@ python3 -m unittest discover -s pipeline/tests      # or: npm run content:test
 | `japanese.py` | Read the SWORD module, convert OSIS ruby to `{base\|reading}`, apply `overrides.json`, flag anomalous readings. |
 | `build.py` | Write `public/data/<translation>/<BOOK>.json` and the manifest. Checks verse counts per translation. |
 | `analyze.py` | Segment each Japanese verse into phrases and compute a modern kana pronunciation per phrase. |
+| `jmdict.py` | Parse JMdict, map UniDic parts of speech to JMdict categories, pick the one entry that matches lemma, part of speech and printed reading. Ambiguous words get no gloss. |
+| `glossary.py` | Download JMdict and write `jmdict/glosses.json` plus the manifest entry. |
 | `kana.py` | Historical-to-modern kana rules and a spelling-independent comparison form. |
 
 ## Rules the pipeline holds to

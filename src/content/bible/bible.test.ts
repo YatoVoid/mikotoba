@@ -6,7 +6,8 @@ import {
   parseReference, passageFromId, passageVerseKeys, translations, verseText, versesOf,
 } from './index'
 import { bungoNotes } from './notes'
-import { analysisBreaks, loadAnalysis, loadBook, type BookData } from './store'
+import { glossaryInfo } from './manifest'
+import { analysisBreaks, glossFor, loadAnalysis, loadBook, loadGlossary, type BookData } from './store'
 
 const strip = (s: string) => s.replace(/[\s　]/g, '')
 const KANA_ONLY = /^[ぁ-ゖァ-ヺー、。・]+$/
@@ -24,7 +25,7 @@ beforeAll(async () => {
       }),
     ),
   )
-  await Promise.all(bookOrder.map((book) => loadAnalysis(book)))
+  await Promise.all([...bookOrder.map((book) => loadAnalysis(book)), loadGlossary()])
 }, 120_000)
 
 const allVerses = (translation: string) =>
@@ -194,6 +195,62 @@ describe('machine analysis', () => {
         const before = text.slice(0, end)
         expect(before.split('{').length, `${verseKey} @${end}`).toBe(before.split('}').length)
       }
+    }
+  })
+})
+
+describe('dictionary glosses', () => {
+  const japanese = () => allVerses('bungo').filter(([, text]) => text !== '')
+  const machineChunks = () => japanese().flatMap(([verseKey]) => (bungoNotes[verseKey] ? [] : japaneseChunks(verseKey)!.map((chunk) => ({ verseKey, chunk }))))
+
+  it('resolves every referenced dictionary id to a headword and a meaning', () => {
+    let referenced = 0
+    for (const [verseKey] of japanese()) {
+      for (const [, , glossKeys] of analysisBreaks(verseKey)!) {
+        for (const k of glossKeys ?? []) {
+          referenced += 1
+          const entry = glossFor(k)
+          expect(entry, `${verseKey} ${k}`).toBeDefined()
+          expect(entry![0].length, k).toBeGreaterThan(0)
+          expect(entry![1].length, k).toBeGreaterThan(0)
+        }
+      }
+    }
+    expect(referenced).toBeGreaterThan(100_000)
+  })
+
+  it('records the dictionary licence and counts the entries it ships', () => {
+    expect(glossaryInfo.licence).toBe('CC BY-SA 4.0')
+    expect(glossaryInfo.source).toMatch(/^https:\/\/www\.edrdg\.org\//)
+    expect(glossaryInfo.jmdictDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    const keys = new Set<string>()
+    for (const [verseKey] of japanese()) for (const [, , glossKeys] of analysisBreaks(verseKey)!) for (const k of glossKeys ?? []) keys.add(k)
+    expect(keys.size).toBe(glossaryInfo.entries)
+  })
+
+  it('only glosses chunks that carry printed furigana', () => {
+    for (const { verseKey, chunk } of machineChunks()) {
+      if (chunk.words) expect(chunk.ja, `${verseKey} ${chunk.ja}`).toContain('{')
+    }
+  })
+
+  it('glosses a plain noun and never shows more than three words per chunk', () => {
+    const earth = japaneseChunks('GEN.1.10')!.find((c) => c.ja.startsWith('{地|ち}'))
+    expect(earth?.words).toEqual([{ word: '地', meaning: 'earth; ground' }])
+    for (const { verseKey, chunk } of machineChunks()) expect(chunk.words?.length ?? 0, verseKey).toBeLessThanOrEqual(3)
+  })
+
+  it('leaves out words the checks reject', () => {
+    const words = (verseKey: string) => japaneseChunks(verseKey)!.flatMap((c) => c.words ?? [])
+    expect(words('GEN.6.12').map((w) => w.meaning).join('|')).not.toContain('age of the gods')
+    expect(japaneseChunks('GEN.46.16')!.find((c) => c.ja.startsWith('アレ'))?.words).toBeUndefined()
+    expect(words('JHN.4.13').map((w) => w.meaning)).not.toContain('to get dry')
+  })
+
+  it('keeps curated verses on their hand-written meanings', () => {
+    for (const chunk of japaneseChunks('JHN.3.16')!) {
+      expect(chunk.origin).toBe('curated')
+      expect(chunk.words).toBeUndefined()
     }
   })
 })

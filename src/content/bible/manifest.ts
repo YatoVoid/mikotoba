@@ -21,3 +21,15 @@ export interface BookInfo {
 
 export const translations = manifestData.translations as TranslationInfo[]
 export const bookList = manifestData.books as BookInfo[]
+
+export interface GlossaryInfo {
+  name: string
+  source: string
+  licence: string
+  licenceUrl: string
+  jmdictDate: string
+  entries: number
+  gzipBytes: number
+}
+
+export const glossaryInfo = (manifestData as { glossary: GlossaryInfo }).glossary

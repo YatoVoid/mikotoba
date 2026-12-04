@@ -51,6 +51,12 @@ Two further causes explain much of the rest:
 
 Check against the 15 passages whose pronunciation I wrote by hand earlier: 14 match exactly once punctuation is ignored. The difference is 縱ひ, where the rules give たとい and my note said たとえ. The hand notes were also unreviewed, so this shows consistency, not correctness.
 
+## Dictionary glosses
+
+A word gets a JMdict entry only when all of these hold: the UniDic lemma (and for verbs the dictionary form) finds entries, the part of speech maps to the entry's, the printed ruby reading modernized matches an entry reading, and the token overlaps exactly one ruby span. If several entries still match with different meanings, the word gets none. Glosses are the first matching sense, at most two meanings.
+
+Coverage: 47.0% of 473,141 chunks, 4,089 distinct entries. Review of two samples (a first Genesis check and 100 words drawn across all books, checked by me, not a native reader): about 4% to 8% were wrong or misleading for the verse. Typical failures are verb polysemy (渇く as "to get dry"), rare nouns (殿 as "feudal lord") and first senses that fit a different context. Common nouns and particles are reliable. The app shows the entry as the base word's meaning, not a translation.
+
 ## Limits
 
 - Coverage of the check: Genesis 1 to 25 only. Prophets, Psalms and the New Testament may behave differently.
