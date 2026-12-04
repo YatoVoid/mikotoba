@@ -9,6 +9,7 @@ import fetch
 import japanese as ja
 import usfm
 from books import BOOKS, BOOK_IDS
+from sizes import gzip_bytes
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "data"
@@ -117,6 +118,7 @@ def main(argv):
                 "id": tr["id"], "language": "en", "name": tr["name"], "short": tr["short"],
                 "license": tr["license"], "source": tr["source"],
                 "sha256": lock[f"{tr['ebibleId']}_usfm.zip"]["sha256"],
+                "gzipBytes": gzip_bytes(OUT / tr["id"]),
             }
             for tr in sources["english"]
         ] + [{
@@ -124,6 +126,7 @@ def main(argv):
             "license": sources["japanese"]["license"], "source": sources["japanese"]["source"],
             "textSource": sources["japanese"]["textSource"],
             "sha256": lock["JapBungo.zip"]["sha256"],
+            "gzipBytes": gzip_bytes(OUT / "bungo"),
             "emptyVerses": empty,
             "rubyOverrides": applied,
         }],

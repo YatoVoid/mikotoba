@@ -9,6 +9,7 @@ export interface TranslationInfo {
   source: string
   textSource?: string
   emptyVerses?: string[]
+  gzipBytes?: number
 }
 
 export interface BookInfo {

@@ -6,6 +6,8 @@ import { englishTranslations, japaneseTranslations, translations } from '../../c
 import { db } from '../../db/schema'
 import { createBackup, exportSnapshot, importSnapshot, restoreBackup } from '../../db/transfer'
 
+import { OfflineSection } from './OfflineSection'
+
 const DATE = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
 
 export function SettingsPage() {
@@ -87,6 +89,8 @@ export function SettingsPage() {
           <input type="range" min={5} max={100} step={5} value={settings.sessionSize} onChange={(e) => void update('sessionSize', Number(e.target.value))} />
         </label>
       </section>
+
+      <OfflineSection />
 
       <section className="stack stack--tight">
         <h2>Your data</h2>

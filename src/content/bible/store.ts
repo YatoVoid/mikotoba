@@ -13,8 +13,10 @@ export type DataLoader = (path: string) => Promise<unknown>
 
 const FETCH_TIMEOUT_MS = 20_000
 
+export const dataUrl = (path: string) => `${import.meta.env.BASE_URL}data/${path}.json`
+
 const httpLoader: DataLoader = async (path) => {
-  const url = `${import.meta.env.BASE_URL}data/${path}.json`
+  const url = dataUrl(path)
   const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
   if (!response.ok) throw new Error(`${url}: ${response.status}`)
   return response.json()

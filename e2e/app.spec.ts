@@ -146,6 +146,37 @@ test.describe('Offline books', () => {
   })
 })
 
+test.describe('Save for offline', () => {
+  test('a translation saved from Settings opens offline without ever visiting the book', async ({ page, context }) => {
+    await page.goto('/')
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload()
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+    await page.goto('/#/settings')
+    const save = page.getByRole('button', { name: 'Save King James Version for offline use' })
+    await save.click()
+    const row = page.locator('.list__row', { hasText: 'King James Version' }).filter({ hasText: 'books saved' })
+    await expect(row).toContainText('All 66 books saved', { timeout: 60_000 })
+    await expect(save).toHaveCount(0)
+    await context.setOffline(true)
+    await page.goto('/#/bible/ROM/8')
+    await page.getByLabel('English').selectOption('kjv')
+    await page.reload()
+    await expect(page.locator('.verse')).toHaveCount(39)
+    await expect(page.getByRole('button', { name: /^Verse 28\./ }).locator('.verse__en')).toContainText('all things work together for good')
+    await context.setOffline(false)
+  })
+
+  test('the bundled WEB and 文語訳 text show as saved once the service worker has installed', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload()
+    await page.goto('/#/settings')
+    await expect(page.locator('.list__row', { hasText: 'World English Bible' })).toContainText('All 66 books saved', { timeout: 30_000 })
+    await expect(page.locator('.list__row', { hasText: '文語訳聖書' })).toContainText('All 66 books saved')
+  })
+})
+
 test.describe('Accessibility', () => {
   const routes = ['/', '/learn', '/learn/hira-1', '/bible/GEN/1?v=1', '/bible/ROM/8', '/progress', '/settings', '/memorize/gen-1-1-5/en', '/learn/copula']
   for (const theme of ['light', 'dark'] as const) {

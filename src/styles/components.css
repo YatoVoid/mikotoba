@@ -219,3 +219,5 @@
   .chunks td.jp { grid-column: 1 / -1; white-space: normal; }
   .toolbar__go, .typed--compact { width: 100%; }
 }
+
+.block { display: block; }

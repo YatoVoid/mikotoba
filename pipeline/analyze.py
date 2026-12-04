@@ -11,6 +11,7 @@ from pathlib import Path
 
 from analysis_core import KANJI, Segment, make_tagger, parse_notation, tokenize
 from books import BOOK_IDS
+from sizes import gzip_bytes
 from kana import expand_long_marks, hist_to_modern, to_hiragana
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -161,6 +162,7 @@ def run(dictionary: Path):
         "dictionary": "UniDic for Modern Literary Japanese (近代文語UniDic) 1603",
         "license": "CC BY-NC-SA 4.0",
         "verses": total,
+        "gzipBytes": gzip_bytes(out_dir),
     }
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n")
     print("analyzed", total, "verses")

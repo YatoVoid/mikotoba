@@ -54,7 +54,7 @@ Dexie tables: `cards`, `logs` (every review), `lessons`, `settings`, `backups`. 
 
 ## Offline
 
-`vite-plugin-pwa` generates a service worker that precaches the app shell, all font slices (about 7.5 MB) and the WEB and 文語訳 text. KJV, ASV and the analysis files are cached at runtime (stale-while-revalidate) the first time a book is opened. Japanese fonts are split by unicode range, so the browser only fetches slices it renders, but all are cached so any glyph works offline.
+`vite-plugin-pwa` generates a service worker that precaches the app shell, all font slices (about 7.5 MB) and the WEB and 文語訳 text. KJV, ASV and the analysis files are cached at runtime (stale-while-revalidate) the first time a book is opened, or in bulk from Settings (`content/bible/offline.ts`, which writes to the same `scripture-data` cache). Sizes shown there come from `gzipBytes` in the manifest. Saved status is checked with `caches.match` ignoring the query string, because Workbox precache keys carry a revision parameter. Japanese fonts are split by unicode range, so the browser only fetches slices it renders, but all are cached so any glyph works offline.
 
 ## Testing
 
