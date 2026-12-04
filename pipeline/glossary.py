@@ -77,6 +77,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--download", action="store_true", help="fetch the current JMdict into the cache and stop")
     parser.add_argument("--jmdict", default=str(CACHE))
+    parser.add_argument("--strict", action="store_true", help="write nothing and fail if any referenced id is missing from this JMdict")
     args = parser.parse_args()
     if args.download:
         download(Path(args.jmdict))
@@ -87,6 +88,8 @@ if __name__ == "__main__":
         sys.exit(f"JMdict not found at {path}. Run with --download first.")
     keys = referenced_keys()
     table, missing = jm.build_table(keys, jm.load(path))
+    if missing and args.strict:
+        sys.exit(f"{len(missing)} referenced ids are missing from this JMdict, nothing written: {sorted(missing)[:20]}")
     write_glossary(table, path)
     print("wrote", len(table), "entries for", len(keys), "referenced ids, JMdict dated", created_date(path))
     if missing:
