@@ -17,7 +17,7 @@ const toCard = (s: FsrsState): Card => ({
   learning_steps: s.learning_steps,
   reps: s.reps,
   lapses: s.lapses,
-  state: s.state,
+  state: s.state as State,
   last_review: s.last_review === undefined ? undefined : new Date(s.last_review),
 })
 
