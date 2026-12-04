@@ -107,6 +107,60 @@ test.describe('English memorization', () => {
   })
 })
 
+async function fillGapsForVerse(page: Page, key: string) {
+  await expect(page.getByText('Read it carefully first')).toBeVisible()
+  await page.getByRole('button', { name: 'Cover it and try' }).click()
+  const model = verseModel(key, 'en', choice)!
+  for (const index of pickBlanks(model.units.map((u) => u.plain), 1, `${key}:en:1`)) {
+    await clickTileWithText(page, '.bank', model.units[index]!.plain, 'en')
+  }
+  await page.getByRole('button', { name: 'Check' }).click()
+  await answerFeedback(page, /Correct\./)
+}
+
+test.describe('Long passages', () => {
+  const keys = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `ROM.8.${from + i}`)
+
+  test('new verses come in small batches, then the next range is offered', async ({ page }) => {
+    await page.goto('/#/memorize/ROM-8-28-34/en')
+    await expect(page.getByTestId('passage-progress')).toHaveText('0 of 7 verses started, 0 known')
+    await expect(page.locator('details.verse-block--compact')).toHaveCount(7)
+    await expect(page.getByText('2 new verses are held back')).toBeVisible()
+    await page.getByRole('button', { name: 'Start memorizing' }).click()
+    for (const key of keys(28, 32)) await fillGapsForVerse(page, key)
+    await expect(page.getByText('5 verses practised')).toBeVisible()
+    await expect(page.getByText('5 of 7 verses in this passage started')).toBeVisible()
+    await page.getByRole('button', { name: 'Learn the next 2 verses' }).click()
+    for (const key of keys(33, 34)) await fillGapsForVerse(page, key)
+    await expect(page.getByText('2 verses practised')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Learn the next/ })).toHaveCount(0)
+    await page.getByRole('link', { name: 'Next: Romans 8:35-39' }).click()
+    await expect(page).toHaveURL(/#\/memorize\/ROM-8-35-39\/en$/)
+    await expect(page.getByTestId('passage-progress')).toHaveText('0 of 5 verses started, 0 known')
+  })
+
+  test('the reader shows chapter progress and a state on each started verse', async ({ page }) => {
+    await seed(page, { cards: [verseCard('ROM.8.28', 'en', 40, 4), verseCard('ROM.8.29', 'en', 1, 1), verseCard('ROM.8.35', 'ja', 40, 4)] })
+    await page.goto('/#/bible/ROM/8')
+    await expect(page.locator('.chapter-progress')).toContainText('English 2 of 39 verses started, 2 known')
+    await expect(page.locator('.chapter-progress')).toContainText('日本語 1 of 39 verses started, 1 known')
+    await expect(page.getByRole('button', { name: /^Verse 28\./ })).toContainText('English: known')
+    await expect(page.getByRole('button', { name: /^Verse 35\./ })).toContainText('Japanese: known')
+    await expect(page.getByRole('button', { name: /^Verse 35\./ })).not.toContainText('English:')
+    await expect(page.getByRole('button', { name: /^Verse 30\./ })).not.toContainText('English:')
+  })
+
+  test('the new-verses setting limits a session', async ({ page }) => {
+    await page.goto('/#/settings')
+    await page.getByLabel(/New verses per memorization session/).fill('2')
+    await page.goto('/#/memorize/ROM-8-28-34/en')
+    await expect(page.getByText('5 new verses are held back')).toBeVisible()
+    await page.getByRole('button', { name: 'Start memorizing' }).click()
+    for (const key of keys(28, 29)) await fillGapsForVerse(page, key)
+    await expect(page.getByText('2 verses practised')).toBeVisible()
+  })
+})
+
 test.describe('Any passage', () => {
   test('an ad hoc range from another book can be memorized in English', async ({ page }) => {
     await page.goto('/#/memorize/ROM-8-28-30/en')

@@ -221,3 +221,10 @@
 }
 
 .block { display: block; }
+
+.verse-block--compact { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
+.verse-block--compact[open] > summary { margin-bottom: var(--space-3); }
+.verse-block--compact summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); cursor: pointer; min-height: 2.75rem; align-items: center; }
+.verse-block__ref { font-weight: 600; }
+.verse__state { grid-column: 2; display: flex; gap: var(--space-3); font-size: var(--step--1); color: var(--ink-soft); }
+.chapter-progress { margin: 0; }

@@ -9,6 +9,7 @@ export const settingsSchema = z.object({
   japaneseTranslation: z.string().default('bungo'),
   speechRate: z.number().min(0.5).max(1.5).default(0.85),
   sessionSize: z.number().int().min(5).max(100).default(20),
+  newVersesPerSession: z.number().int().min(1).max(10).default(5),
 })
 
 export type Settings = z.infer<typeof settingsSchema>

@@ -88,6 +88,10 @@ export function SettingsPage() {
           <span>Reviews per session: {settings.sessionSize}</span>
           <input type="range" min={5} max={100} step={5} value={settings.sessionSize} onChange={(e) => void update('sessionSize', Number(e.target.value))} />
         </label>
+        <label className="field">
+          <span>New verses per memorization session: {settings.newVersesPerSession}</span>
+          <input type="range" min={1} max={10} step={1} value={settings.newVersesPerSession} onChange={(e) => void update('newVersesPerSession', Number(e.target.value))} />
+        </label>
       </section>
 
       <OfflineSection />

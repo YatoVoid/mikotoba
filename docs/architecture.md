@@ -38,6 +38,8 @@ Blanks are chosen with a seeded shuffle keyed on verse, language and level, so a
 
 English units are words. Japanese units are phrases. The 15 curated verses use hand-authored chunks (`content/bible/notes.ts`) with ruby, a pronunciation and a gloss. Every other verse uses machine chunks from `public/data/bungo-analysis` (`content/bible/chunks.ts`), which have a pronunciation and no gloss, and the UI labels them as unchecked. Typed Japanese answers are romaji or kana and are converted with `domain/romaji.ts`. A chunk accepts its modern pronunciation, its written historical spelling, or its kanji.
 
+`domain/passageProgress.ts` holds the planning logic: `planSession` returns the due reviews plus at most `newVersesPerSession` unstarted verses in passage order, `passageProgress` counts started, known (young or mature, the same rule as the Progress page) and due verses, and `nextRange` picks the following range in a chapter. Cards are created only for the verses in a session, so starting a 30-verse range does not create 30 cards.
+
 Passage ids are either curated (`gen-1-1-5`) or ad hoc ranges (`ROM-8-28-30`, at most 30 verses). Card ids are `verse-<lang>:<BOOK.chapter.verse>:recite`, so progress made on the curated passages carries over unchanged.
 
 ## Scripture data

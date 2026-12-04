@@ -12,7 +12,7 @@ Live: https://yatovoid.github.io/mikotoba/
 | Foundations | Six grammar units (A is B, this and that, verbs, adjectives, existence, connecting) with 47 words and graded exercises, plus a primer on the literary style the Japanese Bible uses. |
 | Kanji | 12 kanji taken from the included passages: meaning, readings, stroke order, example words. |
 | Bible reader | The whole Bible in WEB, KJV, ASV and the Japanese 文語訳, side by side with furigana from the printed edition, and a per-phrase pronunciation for every Japanese verse. 15 verses also have hand-written vocabulary and grammar notes. |
-| Memorization | Any verse or range of up to 30 verses (for example Romans 8:28-30), five difficulty levels, English and Japanese tracked separately. |
+| Memorization | Any verse or range of up to 30 verses (for example Romans 8:28-30), five difficulty levels, English and Japanese tracked separately. New verses come in batches (5 per session by default, 1 to 10 in Settings). Long ranges collapse into per-verse sections, the app offers the next batch and then the next range in the chapter, and the reader shows chapter progress and a state on each started verse. |
 | Scheduling | FSRS through `ts-fsrs`, target retention 0.9. |
 | Data | JSON export and import, automatic daily local backups (last seven kept). |
 

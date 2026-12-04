@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCards } from '../../app/data'
 import { useSettings } from '../../app/settings'
 import { RubyText } from '../../components/RubyText'
 import {
@@ -7,6 +8,7 @@ import {
   rangePassageId, verseKey, versesOf, verseText,
 } from '../../content/bible'
 import { books } from '../../content/bible/books'
+import { passageProgress, verseStates, type VerseState } from '../../domain/passageProgress'
 import { useBookData } from '../../content/bible/store'
 import { VerseDetail } from './VerseDetail'
 
@@ -17,6 +19,7 @@ export function BiblePage() {
   const { settings, update } = useSettings()
   const [reference, setReference] = useState('')
   const [referenceError, setReferenceError] = useState(false)
+  const cards = useCards()
   const chapterNumber = Number(chapter)
   const valid = book in books && chaptersOf(book).includes(chapterNumber)
   const data = useBookData(valid ? [[settings.englishTranslation, book], [DEFAULT_JAPANESE, book]] : [])
@@ -24,6 +27,10 @@ export function BiblePage() {
   if (!valid) return <Navigate to="/bible/GEN/1" replace />
 
   const verses = versesOf(book, chapterNumber)
+  const chapterKeys = verses.map((verse) => verseKey({ book, chapter: chapterNumber, verse }))
+  const now = Date.now()
+  const states = { en: verseStates(cards, 'en', chapterKeys, now), ja: verseStates(cards, 'ja', chapterKeys, now) }
+  const chapterProgress = { en: passageProgress(cards, 'en', chapterKeys, now), ja: passageProgress(cards, 'ja', chapterKeys, now) }
   const selected = search.get('v')
   const selectedKey = selected && verses.includes(Number(selected)) ? verseKey({ book, chapter: chapterNumber, verse: Number(selected) }) : null
 
@@ -96,6 +103,15 @@ export function BiblePage() {
                 {next ? <Link className="btn btn--quiet" to={next}>Next</Link> : <span />}
               </nav>
             </div>
+            {(chapterProgress.en.started > 0 || chapterProgress.ja.started > 0) && (
+              <p className="small muted chapter-progress">
+                Memorizing in this chapter:{' '}
+                {([['English', chapterProgress.en], ['日本語', chapterProgress.ja]] as const)
+                  .filter(([, p]) => p.started > 0)
+                  .map(([name, p]) => `${name} ${p.started} of ${p.total} verses started, ${p.known} known`)
+                  .join('. ')}
+              </p>
+            )}
             <ol className="verses" role="list">
               {verses.map((verse) => {
                 const key = verseKey({ book, chapter: chapterNumber, verse })
@@ -110,6 +126,7 @@ export function BiblePage() {
                       <span className="visually-hidden">Verse {verse}.</span>
                       {en ? <span className="verse__en scripture--en">{en}</span> : <span className="verse__en muted small">Not in this translation.</span>}
                       {ja ? <span className="verse__ja jp"><RubyText source={ja} furigana={settings.furigana} /></span> : <span className="verse__ja muted small">Not in the Japanese text.</span>}
+                      <MemorizeMarks english={states.en.get(key)} japanese={states.ja.get(key)} />
                     </button>
                   </li>
                 )
@@ -121,6 +138,19 @@ export function BiblePage() {
         </div>
       )}
     </div>
+  )
+}
+
+function MemorizeMarks({ english, japanese }: { english?: VerseState; japanese?: VerseState }) {
+  const describe = (state: VerseState | undefined) => (!state?.started ? null : state.known ? 'known' : 'learning')
+  const marks = ([['English', describe(english)], ['Japanese', describe(japanese)]] as const).filter(([, value]) => value !== null)
+  if (marks.length === 0) return null
+  return (
+    <span className="verse__state">
+      {marks.map(([name, value]) => (
+        <span key={name}><span className={`swatch swatch--${value === 'known' ? 'mature' : 'learning'}`} aria-hidden="true" />{name}: {value}</span>
+      ))}
+    </span>
   )
 }
 

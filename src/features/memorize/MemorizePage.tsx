@@ -5,11 +5,12 @@ import { useSettings, useVoiceAvailable } from '../../app/settings'
 import { DrillRunner } from '../../components/drill/DrillRunner'
 import { ensureCards, reviewCard } from '../../db/repo'
 import { cardsForVerses } from '../../domain/cards'
+import { nextRange, passageProgress, planSession } from '../../domain/passageProgress'
 import { canMemorizeJapanese } from '../../domain/curriculum'
 import { memoryLevel } from '../../domain/recall'
 import { formatInterval, memoryStage } from '../../domain/scheduler'
 import type { VerseQuestion } from '../../domain/prompts'
-import { DEFAULT_JAPANESE, formatPassageRef, formatRef, parseVerseKey, passageFromId, passageVerseKeys } from '../../content/bible'
+import { DEFAULT_JAPANESE, MAX_RANGE_VERSES, formatPassageRef, formatRef, parseVerseKey, passageFromId, passageVerseKeys, rangePassageId, versesOf } from '../../content/bible'
 import { useScriptureData } from '../../content/bible/store'
 import { ReadVerse } from './ReadVerse'
 import { PRACTICE_LABEL, PracticeSession, type PracticeMode } from './PracticeSession'
@@ -68,15 +69,21 @@ export function MemorizePage() {
   const cardById = new Map(cards.map((c) => [c.id, c]))
   const rows = keys.map((key, i) => ({ key, card: cardById.get(specs[i]!.id) }))
   const skipped = allKeys.filter((key) => !keys.includes(key))
-  const dueKeys = rows.filter(({ card }) => !card || card.reps === 0 || card.due <= now).map((r) => r.key)
+  const plan = planSession(cards, language, keys, now, settings.newVersesPerSession)
+  const dueKeys = plan.keys
+  const progress = passageProgress(cards, language, keys, now)
+  const compact = keys.length > 5
+  const following = nextRange(versesOf(passage.book, passage.chapter).length, passage.to, keys.length, MAX_RANGE_VERSES)
   const other = language === 'en' ? 'ja' : 'en'
   const practiceModes: PracticeMode[] = language === 'ja'
     ? ['listen', 'comprehension', 'production', 'shadow', 'recite']
     : ['listen', 'shadow', 'recite']
 
   const startSession = async () => {
-    await ensureCards(specs, Date.now())
-    setSessionKeys(dueKeys)
+    const at = Date.now()
+    const next = planSession(cards, language, keys, at, settings.newVersesPerSession)
+    await ensureCards(cardsForVerses(next.keys, language), at)
+    setSessionKeys(next.keys)
     setView({ name: 'session' })
   }
 
@@ -88,6 +95,9 @@ export function MemorizePage() {
         {formatPassageRef(passage)} · {language === 'en' ? `English (${settings.englishTranslation.toUpperCase()})` : '日本語 (文語訳)'}
         {' · '}<Link to={`/memorize/${passage.id}/${other}`}>{other === 'en' ? 'Switch to English' : 'Switch to 日本語'}</Link>
       </p>
+      {keys.length > 1 && (
+        <p className="small muted" data-testid="passage-progress">{progress.started} of {progress.total} verses started, {progress.known} known</p>
+      )}
     </div>
   )
 
@@ -124,7 +134,20 @@ export function MemorizePage() {
       <div className="page">
         {header}
         <p>{view.count} {view.count === 1 ? 'verse' : 'verses'} practised. Each comes back when it is about to fade.</p>
-        <div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => setView({ name: 'overview' })}>Back to the passage</button></div>
+        <p className="muted">{progress.started} of {progress.total} verses in this passage started, {progress.known} known.</p>
+        <div className="btn-row btn-row--wrap">
+          {plan.newCount > 0 && (
+            <button type="button" className="btn btn--primary" onClick={startSession}>
+              Learn the next {plan.newCount} {plan.newCount === 1 ? 'verse' : 'verses'}
+            </button>
+          )}
+          {plan.newCount === 0 && following && (
+            <Link className="btn btn--primary" to={`/memorize/${rangePassageId({ book: passage.book, chapter: passage.chapter, ...following })}/${language}`}>
+              Next: {formatPassageRef({ book: passage.book, chapter: passage.chapter, ...following })}
+            </Link>
+          )}
+          <button type="button" className={plan.newCount > 0 || following ? 'btn' : 'btn btn--primary'} onClick={() => setView({ name: 'overview' })}>Back to the passage</button>
+        </div>
       </div>
     )
   }
@@ -152,13 +175,23 @@ export function MemorizePage() {
         {rows.map(({ key, card }) => {
           const model = verseModel(key, language, choice)
           const stage = card ? memoryStage(card) : 'new'
+          const status = stage === 'new' ? 'New' : `Level ${memoryLevel(card!.stability, card!.reps)} of 5 · ${card!.due <= now ? 'due now' : `due in ${formatInterval(card!.due - now)}`}`
+          if (compact) {
+            return (
+              <details key={key} className="verse-block verse-block--compact" open={dueKeys.includes(key)}>
+                <summary>
+                  <span className="verse-block__ref">{formatRef(parseVerseKey(key))}</span>
+                  <span className="small muted">{status}</span>
+                </summary>
+                {model && <ReadVerse model={model} />}
+              </details>
+            )
+          }
           return (
             <article key={key} className="verse-block stack stack--tight">
               <div className="section-head">
                 <h2>{formatRef(parseVerseKey(key))}</h2>
-                <span className="small muted">
-                  {stage === 'new' ? 'New' : `Level ${memoryLevel(card!.stability, card!.reps)} of 5 · ${card!.due <= now ? 'due now' : `due in ${formatInterval(card!.due - now)}`}`}
-                </span>
+                <span className="small muted">{status}</span>
               </div>
               {model && <ReadVerse model={model} />}
             </article>
@@ -168,6 +201,9 @@ export function MemorizePage() {
 
       <section className="panel stack stack--tight">
         <h2>{dueKeys.length > 0 ? `${dueKeys.length} of ${keys.length} verses ready` : 'Nothing due in this passage'}</h2>
+        {plan.newRemaining > 0 && (
+          <p className="small muted">{plan.newRemaining} new {plan.newRemaining === 1 ? 'verse is' : 'verses are'} held back so each session stays small. Change this in Settings.</p>
+        )}
         <p className="muted">
           {cards.some((c) => specs.some((s) => s.id === c.id && c.reps > 0))
             ? 'Exercises get harder as each verse becomes stable: gaps, reconstruction, typing, then full recall.'
