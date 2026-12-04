@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kanaToRomaji, normalizeKanaAnswer, romajiToHiragana, sameReading } from './romaji'
+import { expandLongVowels, kanaToRomaji, normalizeKanaAnswer, romajiToHiragana, sameReading } from './romaji'
 
 describe('kanaToRomaji', () => {
   it.each([
@@ -26,6 +26,10 @@ describe('romajiToHiragana', () => {
     ['kon\'in', 'こんいん'],
     ['tamaeri', 'たまえり'],
     ['tu', 'つ'],
+    ['ji', 'じ'],
+    ['zu', 'ず'],
+    ['di', 'ぢ'],
+    ['hajimeni', 'はじめに'],
     ['カ', 'か'],
   ])('%s -> %s', (romaji, kana) => expect(romajiToHiragana(romaji)).toBe(kana))
 })
@@ -42,5 +46,18 @@ describe('sameReading', () => {
   })
   it('ignores spaces and punctuation', () => {
     expect(normalizeKanaAnswer('ko n ni chi wa.')).toBe('こんにちわ')
+  })
+})
+
+describe('expandLongVowels', () => {
+  it('replaces the long-vowel mark with the vowel being extended', () => {
+    expect(expandLongVowels('コーヒー')).toBe('コオヒイ')
+    expect(expandLongVowels('ケーキ')).toBe('ケエキ')
+    expect(expandLongVowels('ビール')).toBe('ビイル')
+    expect(expandLongVowels('パン')).toBe('パン')
+  })
+  it('lets learners type either form', () => {
+    expect(sameReading('koohii', 'コーヒー', expandLongVowels('コーヒー'))).toBe(true)
+    expect(sameReading('ko-hi-', 'コーヒー', expandLongVowels('コーヒー'))).toBe(true)
   })
 })

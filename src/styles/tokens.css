@@ -1,0 +1,52 @@
+:root {
+  --paper: #f4efe4;
+  --surface: #fbf8f1;
+  --ink: #1e1c18;
+  --ink-soft: #5f5a4f;
+  --rule: #d9d1bf;
+  --accent: #2b4b73;
+  --accent-ink: #f4efe4;
+  --good: #2f6b3f;
+  --good-wash: #e3eddc;
+  --bad: #a73b25;
+  --bad-wash: #f3dfd7;
+  --mark: #e9dfbd;
+
+  --font-ui: 'Source Sans 3', 'Noto Sans JP', system-ui, sans-serif;
+  --font-en: 'Source Serif 4', Georgia, serif;
+  --font-ja: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-ja-ui: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.4375rem;
+  --step-3: 1.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+
+  --radius: 4px;
+  --rail-width: 15rem;
+  --tabbar-height: 3.5rem;
+}
+
+:root[data-theme='dark'] {
+  --paper: #16181b;
+  --surface: #1d2024;
+  --ink: #ece8df;
+  --ink-soft: #a39d90;
+  --rule: #32363b;
+  --accent: #8fb0dc;
+  --accent-ink: #14171a;
+  --good: #7fc08f;
+  --good-wash: #1f2e24;
+  --bad: #e48b78;
+  --bad-wash: #34211d;
+  --mark: #3b3825;
+}

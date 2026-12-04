@@ -52,10 +52,8 @@ const INPUT_VARIANTS: Record<string, string> = {
   la: 'ぁ', xa: 'ぁ', xya: 'ゃ', xyu: 'ゅ', xyo: 'ょ',
 }
 
-const inputTable = new Map<string, string>([
-  ...allKana('hiragana').map((k) => [k.romaji, k.hiragana] as const),
-  ...Object.entries(INPUT_VARIANTS),
-])
+const inputTable = new Map<string, string>(Object.entries(INPUT_VARIANTS))
+for (const { romaji, hiragana } of allKana('hiragana')) if (!inputTable.has(romaji)) inputTable.set(romaji, hiragana)
 const longestKey = Math.max(...[...inputTable.keys()].map((k) => k.length))
 
 export function romajiToHiragana(input: string): string {
@@ -105,4 +103,16 @@ export const normalizeKanaAnswer = (input: string) => stripSeparators(romajiToHi
 export const sameReading = (typed: string, ...accepted: string[]) => {
   const answer = normalizeKanaAnswer(typed)
   return answer.length > 0 && accepted.some((a) => normalizeKanaAnswer(katakanaToHiragana(a)) === answer)
+}
+
+const VOWEL_KANA: Record<string, string> = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' }
+
+export function expandLongVowels(word: string): string {
+  let out = ''
+  for (const char of word) {
+    const vowel = VOWEL_KANA[kanaToRomaji(out).slice(-1)]
+    if (char !== 'ー' || !vowel) out += char
+    else out += /[\u30a1-\u30f6]$/.test(out) ? String.fromCodePoint(vowel.codePointAt(0)! + 0x60) : vowel
+  }
+  return out
 }
