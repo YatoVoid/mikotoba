@@ -47,7 +47,7 @@ export function TypedView({ question, onAnswer, feedback, onContinue }: Props) {
           </p>
           <div className="btn-row">
             {question.speak && <SpeakButton text={question.speak} />}
-            <button type="submit" className="btn btn--primary" autoFocus>Continue</button>
+            <button type="button" className="btn btn--primary" onClick={onContinue}>Continue</button>
           </div>
         </div>
       ) : (

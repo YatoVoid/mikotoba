@@ -30,6 +30,7 @@ interface Queued {
 export function DrillRunner({ questions, states, onFinish, onRate, renderVerse, title }: Props) {
   const [queue, setQueue] = useState<Queued[]>(() => questions.map((question) => ({ question, retry: false })))
   const [index, setIndex] = useState(0)
+  const [finished, setFinished] = useState(false)
   const [feedback, setFeedback] = useState<{ picked?: string; input?: string; correct: boolean } | null>(null)
   const results = useRef(new Map<string, Grade>())
   const shownAt = useRef(Date.now())
@@ -58,6 +59,7 @@ export function DrillRunner({ questions, states, onFinish, onRate, renderVerse, 
       setFeedback(null)
       shownAt.current = Date.now()
       if (index + 1 >= nextQueue.length) {
+        setFinished(true)
         onFinish([...results.current].map(([cardId, rating]) => ({ cardId, rating })))
       } else {
         setIndex(index + 1)
@@ -68,6 +70,9 @@ export function DrillRunner({ questions, states, onFinish, onRate, renderVerse, 
 
   if (!current) {
     return <p className="muted">Nothing to practise.</p>
+  }
+  if (finished) {
+    return <p className="muted" role="status">Saving progress...</p>
   }
 
   const answerChoice = (question: ChoiceQuestion) => (picked: string) => {

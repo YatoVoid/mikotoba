@@ -23,7 +23,7 @@ export function ChoiceView({ question, onAnswer, feedback, onContinue }: Props) 
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!armed) return
+      if (!armed || (event.target as HTMLElement | null)?.closest('button')) return
       if (feedback) {
         if (event.key === 'Enter') onContinue()
         return
@@ -39,6 +39,7 @@ export function ChoiceView({ question, onAnswer, feedback, onContinue }: Props) 
   return (
     <div className="question">
       <PromptView prompt={question.prompt} style={question.promptStyle} hint={question.hint} />
+      {question.listen && <div className="btn-row"><SpeakButton text={question.listen} label="Play audio" /></div>}
       <ul className="choices" role="list">
         {question.options.map((option, i) => {
           const state = feedback
@@ -67,7 +68,7 @@ export function ChoiceView({ question, onAnswer, feedback, onContinue }: Props) 
           </p>
           <div className="btn-row">
             {question.speak && <SpeakButton text={question.speak} />}
-            <button type="button" className="btn btn--primary" autoFocus onClick={onContinue}>Continue</button>
+            <button type="button" className="btn btn--primary" onClick={onContinue}>Continue</button>
           </div>
         </div>
       )}

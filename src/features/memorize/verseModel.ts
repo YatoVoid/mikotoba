@@ -78,7 +78,7 @@ export function distractorTiles(model: VerseModel, blanks: VerseUnit[], count: n
     .flatMap((k) => verseModel(k, model.language, choice)?.units ?? [])
     .filter((u) => normalizeWord(u.plain).length > 0 && !own.has(normalizeWord(u.plain)))
   const unique = [...new Map(pool.map((u) => [normalizeWord(u.plain), u])).values()]
-  return sample(unique, count, `${model.key}:tiles`).slice(0, Math.max(0, count - 0)).filter((u) => !blanks.includes(u))
+  return sample(unique, count, `${model.key}:tiles`).filter((u) => !blanks.includes(u))
 }
 
 export function arrangeUnits(model: VerseModel): VerseUnit[] {

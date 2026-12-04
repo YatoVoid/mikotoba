@@ -4,9 +4,7 @@
 @import '@fontsource/source-serif-4/400-italic.css';
 @import '@fontsource/source-serif-4/600.css';
 @import '@fontsource/noto-serif-jp/400.css';
-@import '@fontsource/noto-serif-jp/600.css';
 @import '@fontsource/noto-sans-jp/400.css';
-@import '@fontsource/noto-sans-jp/600.css';
 
 *,
 *::before,
@@ -50,10 +48,12 @@ button, input, select, textarea {
   outline-offset: 2px;
 }
 
+ruby { margin-inline: 0.05em; }
 ruby rt {
   font-family: var(--font-ja-ui);
-  font-size: 0.5em;
+  font-size: 0.42em;
   letter-spacing: 0;
+  padding-inline: 0.08em;
 }
 
 .jp { font-family: var(--font-ja); line-height: 2; }

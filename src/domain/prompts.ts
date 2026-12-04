@@ -29,6 +29,7 @@ export interface ChoiceQuestion extends Base {
   answer: string
   why?: string
   speak?: string
+  listen?: string
 }
 
 export interface TypedQuestion extends Base {

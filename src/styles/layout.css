@@ -24,7 +24,7 @@
   text-decoration: none;
   color: var(--ink);
 }
-.wordmark__ja { font-family: var(--font-ja); font-size: var(--step-2); font-weight: 600; }
+.wordmark__ja { font-family: var(--font-ja); font-size: var(--step-2); }
 .wordmark__en { font-size: var(--step--1); color: var(--ink-soft); letter-spacing: 0.04em; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; }
