@@ -1,57 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { passages, passageVerseKeys, translations, verseText, parseReference } from './bible'
-import { bungoNotes } from './bible/notes'
-import { plainText } from '../domain/ruby'
 import { allVocab, units } from './foundations'
 import { kanjiEntries, kanjiLessons } from './kanji'
 import { allKana, kanaLessons } from './kana'
 import strokes from './strokes.json' with { type: 'json' }
-
-const strip = (s: string) => s.replace(/[\s　]/g, '')
-
-describe('bible content', () => {
-  it('has every passage verse in every translation', () => {
-    for (const passage of passages) {
-      for (const key of passageVerseKeys(passage)) {
-        for (const tr of translations) expect(verseText(tr.id, key), `${tr.id} ${key}`).toBeTruthy()
-      }
-    }
-  })
-
-  it('has notes whose chunks reproduce each Japanese verse exactly', () => {
-    for (const passage of passages) {
-      for (const key of passageVerseKeys(passage)) {
-        const notes = bungoNotes[key]
-        expect(notes, key).toBeDefined()
-        const joined = notes!.chunks.map((c) => c.ja).join('')
-        expect(strip(joined), key).toBe(strip(verseText('bungo', key)!))
-      }
-    }
-  })
-
-  it('has a pronunciation for every chunk and no stray kanji in it', () => {
-    for (const [key, notes] of Object.entries(bungoNotes)) {
-      for (const chunk of notes.chunks) {
-        expect(chunk.say, `${key} ${chunk.ja}`).toMatch(/^[぀-ゟ゠-ヿー、。]+$/)
-        expect(chunk.en.length).toBeGreaterThan(0)
-      }
-    }
-  })
-
-  it('keeps ruby readings inside the verse text', () => {
-    for (const tr of translations.filter((t) => t.language === 'ja')) {
-      for (const text of Object.values(tr.verses)) expect(plainText(text)).not.toMatch(/[{}|]/)
-    }
-  })
-
-  it('parses references', () => {
-    expect(parseReference('John 3:16')).toEqual({ book: 'JHN', chapter: 3, verse: 16 })
-    expect(parseReference('gen 1')).toEqual({ book: 'GEN', chapter: 1, verse: undefined })
-    expect(parseReference('Psalm 23')?.book).toBe('PSA')
-    expect(parseReference('John 99')).toBeNull()
-    expect(parseReference('nonsense')).toBeNull()
-  })
-})
 
 describe('curriculum content', () => {
   it('has unique vocabulary ids', () => {

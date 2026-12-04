@@ -11,8 +11,8 @@ Live: https://yatovoid.github.io/mikotoba/
 | Hiragana, katakana | All 104 characters per script in 16 lessons each: learn, recognize, type, write, read real words. Stroke order animation from KanjiVG. |
 | Foundations | Six grammar units (A is B, this and that, verbs, adjectives, existence, connecting) with 47 words and graded exercises, plus a primer on the literary style the Japanese Bible uses. |
 | Kanji | 12 kanji taken from the included passages: meaning, readings, stroke order, example words. |
-| Bible reader | English and Japanese side by side, furigana, sentence breakdown with pronunciation, vocabulary, grammar notes, translation comparison. |
-| Memorization | Per-verse cards, five difficulty levels, English and Japanese tracked separately. |
+| Bible reader | The whole Bible in WEB, KJV, ASV and the Japanese 文語訳, side by side with furigana from the printed edition, and a per-phrase pronunciation for every Japanese verse. 15 verses also have hand-written vocabulary and grammar notes. |
+| Memorization | Any verse or range of up to 30 verses (for example Romans 8:28-30), five difficulty levels, English and Japanese tracked separately. |
 | Scheduling | FSRS through `ts-fsrs`, target retention 0.9. |
 | Data | JSON export and import, automatic daily local backups (last seven kept). |
 
@@ -24,9 +24,12 @@ Progress separates recognition (picking an answer) from recall (typing or writin
 
 These are real gaps, not roadmap items dressed up.
 
-- **Only 15 verses are included**: Genesis 1:1-5, John 1:1-5, John 3:16, Psalm 23:1-4. The pipeline is built to add more (see `docs/adding-content.md`), but each Japanese verse needs hand-written chunk notes.
-- **The Japanese Bible is the classical 文語訳 only.** It is the one Japanese translation I could confirm is public domain. The modern 口語訳 (1955) and 新共同訳 are not included because their copyright status is unclear or they are in copyright. The literary text is harder than modern Japanese, which is why the Foundations course teaches modern Japanese separately and has a unit on the literary differences.
-- **Furigana and notes were written without a native speaker's review.** Genesis furigana comes from the Wikisource ruby edition. John and Psalm furigana, all pronunciations, glosses and grammar notes were written for this app. The build checks that annotated text matches the source exactly, but not that the readings are right. Treat them as unreviewed.
+- **Japanese word breaks and pronunciations are machine-generated and unchecked** for all but 15 verses. They come from MeCab with UniDic for Modern Literary Japanese plus kana rules, and the app labels them as such. Nobody who reads Japanese has reviewed them. `docs/pipeline-evaluation.md` has the measurements.
+- **Furigana comes from the printed edition's ruby**, not from software. The CrossWire module carries it for the whole Bible. It was checked only against the Wikisource transcription of Genesis 1 to 25, which shares its lineage, so a typo present in both would go unnoticed. Eight transcription defects were found and are logged in `pipeline/overrides.json`.
+- **Only the 15 curated verses have an English gloss per phrase**, plus vocabulary and grammar notes. Those notes, including readings I wrote for John 1 and Psalm 23, were never reviewed by a native speaker.
+- **The Japanese Bible is the classical 文語訳 only.** The 口語訳 (1955) is not included. The Japan Bible Society says moral rights remain and some revised wording is still protected, and the CrossWire module of it has revised wording and empty verses. The 新共同訳 and 聖書協会共同訳 are in copyright. The literary text is harder than modern Japanese, which is why the Foundations course teaches modern Japanese separately.
+- **Three Japanese verses are empty in the source** (Exodus 7:25, 2 Samuel 19:25, 2 Chronicles 2:13). They stay empty.
+- **Offline:** the app shell, WEB and 文語訳 text are cached on install (about 7.5 MB of fonts and code, plus 3.2 MB compressed of text). KJV, ASV and the pronunciation files (2.2 MB compressed) are cached after you first open a book, so a book you have never opened is not available offline in those versions.
 - **The "natural Japanese" lines under each verse are my own paraphrases**, labeled as such in the app. They are not a published translation.
 - **No downloadable audio packs.** Audio uses the browser's speech synthesis. If the browser has no Japanese voice (common on Linux), audio buttons are disabled and the app says so.
 - **Pronunciation practice is listen and self-rate.** There is no speech recognition.
@@ -47,22 +50,28 @@ npm run e2e        # browser tests (builds and serves the app; needs a Chromium:
 npm run build      # typecheck and production build to dist/
 ```
 
-`npm run content` re-downloads and rebuilds the scripture and stroke data. It needs network access and `unzip`.
+`npm run content` rebuilds the scripture data from upstream sources and the stroke data. It needs network access, `unzip`, Python with `pysword` and `fugashi`, and the UniDic dictionary described in `pipeline/README.md`. The generated data is committed, so none of that is needed to run or test the app. `npm run content:test` runs the pipeline's Python tests.
 
-Source layout, data flow and design decisions are in `docs/architecture.md`. The product research behind the interface is in `docs/design-research.md`.
+Source layout, data flow and design decisions are in `docs/architecture.md`. The scripture pipeline is in `pipeline/README.md` and its evaluation is in `docs/pipeline-evaluation.md`. The product research behind the interface is in `docs/design-research.md`.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs typecheck, unit tests and browser tests, then builds with `BASE_PATH=/<repo name>/` and publishes to GitHub Pages. In the repository settings, Pages must use "GitHub Actions" as its source. The app uses hash routing, so no server rewrite rules are needed.
+`.github/workflows/deploy.yml` runs typecheck, the pipeline's Python tests, unit tests and browser tests, then builds with `BASE_PATH=/<repo name>/` and publishes to GitHub Pages. In the repository settings, Pages must use "GitHub Actions" as its source. The app uses hash routing, so no server rewrite rules are needed.
 
 ## Texts and licenses
 
 | Material | License | Source |
 | --- | --- | --- |
-| World English Bible | Public domain (name is an eBible.org trademark for unmodified text) | https://ebible.org |
-| King James Version | Public domain | https://ebible.org |
-| 文語訳聖書 | Public domain, via Japanese Wikisource | https://ja.wikisource.org/wiki/聖書 |
+| World English Bible | Public domain (name is an eBible.org trademark for unmodified text) | https://ebible.org/find/details.php?id=engwebp |
+| King James Version | Public domain (not in the UK, where the Crown holds letters patent) | https://ebible.org/find/details.php?id=eng-kjv |
+| American Standard Version | Public domain | https://ebible.org/find/details.php?id=eng-asv |
+| 文語訳聖書 (1887 OT, 1917 NT) | Public domain. Text and ruby from the CrossWire JapBungo module (1950s printings), which carries the 1953 print's ruby. | https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JapBungo |
+| Japanese word breaks and pronunciations (`public/data/bungo-analysis`) | CC BY-NC-SA 4.0, derived from UniDic for Modern Literary Japanese (NINJAL). Non-commercial use only. Share any reuse under the same license. | https://clrd.ninjal.ac.jp/unidic/en/download_all_en.html |
 | Stroke order | CC BY-SA 3.0, KanjiVG, Ulrich Apel | https://kanjivg.tagaini.net |
 | App icon | Derived from KanjiVG, so CC BY-SA 3.0 | |
+
+The UniDic dictionary itself is not in this repository. The analysis files are output computed with it, and that output is treated as an adaptation under the dictionary's license, which is why the app is for non-commercial use.
+
+Considered and left out: 口語訳 (see Limits), Freedom Bible and other modern Japanese Bibles (copyright).
 
 The app code is not yet licensed. Add a license before accepting contributions.

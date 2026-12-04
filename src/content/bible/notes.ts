@@ -115,14 +115,14 @@ export const bungoNotes: Record<string, VerseNotes> = {
     modern: '主は私を緑の野に伏させ、憩いの水辺に導かれる。',
   },
   'PSA.23.3': {
-    chunks: [c('ヱホバは', 'えほばは', 'the LORD (topic)'), c('わが{霊魂|たましひ}を', 'わがたましいを', 'my soul (object)'), c('いかし', 'いかし', 'revives'), c('{名|な}のゆゑをもて', 'なのゆえをもて', 'for his name\'s sake'), c('{我|われ}を', 'われを', 'me (object)'), c('ただしき{路|みち}に', 'ただしきみちに', 'on right paths'), c('みちびき{給|たま}ふ', 'みちびきたまう', 'guides (honorific)')],
+    chunks: [c('ヱホバは', 'えほばは', 'the LORD (topic)'), c('わが{霊魂|たましひ}を', 'わがたましいを', 'my soul (object)'), c('いかし', 'いかし', 'revives'), c('{名|みな}のゆゑをもて', 'みなのゆえをもて', 'for his name\'s sake'), c('{我|われ}を', 'われを', 'me (object)'), c('ただしき{路|みち}に', 'ただしきみちに', 'on right paths'), c('みちびき{給|たま}ふ', 'みちびきたまう', 'guides (honorific)')],
     words: [{ ja: '{霊魂|たましひ}', en: 'soul (said たましい)' }, { ja: 'ゆゑ', en: 'reason, sake (said ゆえ)' }, { ja: 'ただしき', en: 'right, correct' }],
     grammar: [{ point: 'をもて', text: 'を + もて: literary "by means of". ゆゑをもて is "for the sake of".' }],
     modern: '主は私の魂を生き返らせ、御名のゆえに私を正しい道に導かれる。',
   },
   'PSA.23.4': {
-    chunks: [c('たとひわれ', 'たとえわれ', 'even if I'), c('{死|し}のかげの{谷|たに}を', 'しのかげのたにを', 'the valley of the shadow of death (object)'), c('あゆむとも', 'あゆむとも', 'walk through'), c('{禍害|わざはひ}を', 'わざわいを', 'harm (object)'), c('おそれじ', 'おそれじ', 'I will not fear'), c('なんぢ', 'なんじ', 'you'), c('{我|われ}とともに', 'われとともに', 'with me'), c('{在|いま}せばなり', 'いませばなり', 'because you are'), c('なんぢの{笞|むち}', 'なんじのむち', 'your rod'), c('なんぢの{杖|つゑ}', 'なんじのつえ', 'your staff'), c('われを{慰|なぐさ}む', 'われをなぐさむ', 'comfort me')],
-    words: [{ ja: '{禍害|わざはひ}', en: 'calamity (said わざわい)' }, { ja: '{笞|むち}', en: 'rod, whip' }, { ja: '{慰|なぐさ}む', en: 'to comfort' }, { ja: 'なんぢ', en: 'you (literary; said なんじ)' }],
+    chunks: [c('たとひわれ', 'たとえわれ', 'even if I'), c('{死|し}のかげの{谷|たに}を', 'しのかげのたにを', 'the valley of the shadow of death (object)'), c('あゆむとも', 'あゆむとも', 'walk through'), c('{禍害|わざはひ}を', 'わざわいを', 'harm (object)'), c('おそれじ', 'おそれじ', 'I will not fear'), c('なんぢ', 'なんじ', 'you'), c('{我|われ}とともに', 'われとともに', 'with me'), c('{在|いま}せばなり', 'いませばなり', 'because you are'), c('なんぢの{笞|しもと}', 'なんじのしもと', 'your rod'), c('なんぢの{杖|つゑ}', 'なんじのつえ', 'your staff'), c('われを{慰|なぐさ}む', 'われをなぐさむ', 'comfort me')],
+    words: [{ ja: '{禍害|わざはひ}', en: 'calamity (said わざわい)' }, { ja: '{笞|しもと}', en: 'rod, whip (literary; modern 鞭 is read むち)' }, { ja: '{慰|なぐさ}む', en: 'to comfort' }, { ja: 'なんぢ', en: 'you (literary; said なんじ)' }],
     grammar: [{ point: 'とも', text: 'Verb + とも means "even if": あゆむとも, "even if I walk".' }, { point: 'じ', text: 'じ is the negative will: おそれじ, "I will not fear".' }, { point: '在せば', text: 'います (honorific "to be") + ば: "because you are".' }],
     modern: 'たとえ死の陰の谷を歩むとも、私は災いを恐れない。あなたが共におられるからだ。あなたのむちとつえが私を慰める。',
   },

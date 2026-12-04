@@ -8,12 +8,13 @@ const COMPREHENSION: Track[] = ['hiragana', 'katakana', 'vocabulary', 'kanji', '
 const MEMORIZATION: Track[] = ['verse-en', 'verse-ja']
 
 function TrackRow({ s }: { s: TrackSummary }) {
+  const verses = MEMORIZATION.includes(s.track)
   const pct = (n: number) => `${s.possible === 0 ? 0 : (n / s.possible) * 100}%`
   return (
     <li className="track">
       <div className="track__head">
         <h3>{TRACK_LABEL[s.track]}</h3>
-        <span className="small muted">{s.introduced} of {s.possible} started</span>
+        <span className="small muted">{verses ? `${s.introduced} ${s.introduced === 1 ? 'verse' : 'verses'} started` : `${s.introduced} of ${s.possible} started`}</span>
       </div>
       <div className="stack-meter" role="img" aria-label={`${s.mature} mature, ${s.young} young, ${s.learning} learning of ${s.possible}`}>
         <span className="stack-meter__part stack-meter__part--mature" style={{ width: pct(s.mature) }} />
@@ -21,8 +22,9 @@ function TrackRow({ s }: { s: TrackSummary }) {
         <span className="stack-meter__part stack-meter__part--learning" style={{ width: pct(s.learning) }} />
       </div>
       <p className="small muted">
-        Recognition {s.knownByFacet.recognition}/{s.possibleByFacet.recognition}
-        {' · '}Recall {s.knownByFacet.recall}/{s.possibleByFacet.recall}
+        {verses
+          ? `Recalled after a gap: ${s.knownByFacet.recall} of ${s.introduced}`
+          : `Recognition ${s.knownByFacet.recognition}/${s.possibleByFacet.recognition} · Recall ${s.knownByFacet.recall}/${s.possibleByFacet.recall}`}
       </p>
     </li>
   )

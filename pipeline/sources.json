@@ -1,0 +1,47 @@
+{
+  "english": [
+    {
+      "id": "web",
+      "ebibleId": "engwebp",
+      "name": "World English Bible",
+      "short": "WEB",
+      "license": "Public domain. \"World English Bible\" is a trademark of eBible.org and applies only to unmodified text.",
+      "source": "https://ebible.org/find/details.php?id=engwebp",
+      "url": "https://ebible.org/Scriptures/engwebp_usfm.zip"
+    },
+    {
+      "id": "kjv",
+      "ebibleId": "eng-kjv",
+      "name": "King James Version",
+      "short": "KJV",
+      "license": "Public domain (1769 standardized text). Not public domain in the United Kingdom, where the Crown holds letters patent.",
+      "source": "https://ebible.org/find/details.php?id=eng-kjv",
+      "url": "https://ebible.org/Scriptures/eng-kjv_usfm.zip"
+    },
+    {
+      "id": "asv",
+      "ebibleId": "eng-asv",
+      "name": "American Standard Version",
+      "short": "ASV",
+      "license": "Public domain (1901).",
+      "source": "https://ebible.org/find/details.php?id=eng-asv",
+      "url": "https://ebible.org/Scriptures/eng-asv_usfm.zip"
+    }
+  ],
+  "japanese": {
+    "id": "bungo",
+    "name": "文語訳聖書",
+    "short": "文語訳",
+    "module": "JapBungo",
+    "license": "Public domain. Meiji Old Testament (1887) and Taisho New Testament (1917), text of the 1953 and 1950 printings. CrossWire distributes the module as Public Domain.",
+    "source": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JapBungo",
+    "textSource": "http://bible.salterrae.net/",
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapBungo.zip"
+  },
+  "analysis": {
+    "dictionary": "UniDic for Modern Literary Japanese (近代文語UniDic) 1603",
+    "license": "CC BY-NC-SA 4.0. Not redistributed. Only derived annotations are published.",
+    "source": "https://clrd.ninjal.ac.jp/unidic/en/download_all_en.html",
+    "url": "https://clrd.ninjal.ac.jp/unidic_archive/kindai/1603/UniDic-kindai_1603.zip"
+  }
+}

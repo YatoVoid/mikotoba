@@ -1,21 +1,28 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSettings } from '../../app/settings'
 import { RubyText } from '../../components/RubyText'
-import { availableBooks, chaptersOf, englishTranslations, parseReference, verseKey, versesOf, verseText } from '../../content/bible'
+import {
+  DEFAULT_JAPANESE, availableBooks, chaptersOf, englishTranslations, headingsBefore, MAX_RANGE_VERSES, parseReference,
+  rangePassageId, verseKey, versesOf, verseText,
+} from '../../content/bible'
 import { books } from '../../content/bible/books'
+import { useBookData } from '../../content/bible/store'
 import { VerseDetail } from './VerseDetail'
 
 export function BiblePage() {
-  const { book, chapter } = useParams()
+  const { book = '', chapter = '' } = useParams()
   const navigate = useNavigate()
   const [search, setSearch] = useSearchParams()
   const { settings, update } = useSettings()
   const [reference, setReference] = useState('')
   const [referenceError, setReferenceError] = useState(false)
-
-  if (!book || !chapter) return <Navigate to="/bible/GEN/1" replace />
   const chapterNumber = Number(chapter)
+  const valid = book in books && chaptersOf(book).includes(chapterNumber)
+  const data = useBookData(valid ? [[settings.englishTranslation, book], [DEFAULT_JAPANESE, book]] : [])
+
+  if (!valid) return <Navigate to="/bible/GEN/1" replace />
+
   const verses = versesOf(book, chapterNumber)
   const selected = search.get('v')
   const selectedKey = selected && verses.includes(Number(selected)) ? verseKey({ book, chapter: chapterNumber, verse: Number(selected) }) : null
@@ -30,6 +37,8 @@ export function BiblePage() {
   }
 
   const select = (verse: number) => setSearch({ v: String(verse) }, { replace: true })
+  const previous = chapterNumber > 1 ? `/bible/${book}/${chapterNumber - 1}` : null
+  const next = chapterNumber < chaptersOf(book).length ? `/bible/${book}/${chapterNumber + 1}` : null
 
   return (
     <div className="page page--wide">
@@ -48,10 +57,10 @@ export function BiblePage() {
           />
           <button type="submit" className="btn">Go</button>
         </form>
-        {referenceError && <p id="go-error" className="small error" role="alert">That reference is not in this edition.</p>}
+        {referenceError && <p id="go-error" className="small error" role="alert">That reference does not exist.</p>}
         <label className="field">
           <span className="small muted">Book</span>
-          <select value={book} onChange={(e) => navigate(`/bible/${e.target.value}/${chaptersOf(e.target.value)[0]}`)}>
+          <select value={book} onChange={(e) => navigate(`/bible/${e.target.value}/1`)}>
             {availableBooks().map((id) => <option key={id} value={id}>{books[id]?.en}</option>)}
           </select>
         </label>
@@ -70,37 +79,80 @@ export function BiblePage() {
         <label className="check"><input type="checkbox" checked={settings.furigana} onChange={(e) => void update('furigana', e.target.checked)} /> Furigana</label>
       </div>
 
-      {verses.length === 0 ? (
-        <p className="muted">This chapter is not included in the current edition.</p>
-      ) : (
+      {data.status === 'loading' && <p className="muted" role="status" aria-busy="true">Loading {books[book]?.en}</p>}
+      {data.status === 'error' && (
+        <div className="notice" role="alert">
+          <p>This book could not be loaded. If you are offline, open it once while connected and it will be kept for later.</p>
+          <div className="btn-row"><button type="button" className="btn" onClick={data.retry}>Try again</button></div>
+        </div>
+      )}
+      {data.status === 'ready' && (
         <div className={`reader ${selectedKey ? 'reader--with-detail' : ''}`}>
           <div className="reader__text">
-            <p className="notice small">
-              This edition includes only part of the Bible: verses {verses[0]}{verses.length > 1 ? `-${verses.at(-1)}` : ''} of {books[book]?.en} {chapterNumber}.
-              More text can be added without code changes.
-            </p>
+            <div className="chapter-nav">
+              <h2>{books[book]?.en} {chapterNumber}</h2>
+              <nav aria-label="Chapter" className="btn-row">
+                {previous ? <Link className="btn btn--quiet" to={previous}>Previous</Link> : <span />}
+                {next ? <Link className="btn btn--quiet" to={next}>Next</Link> : <span />}
+              </nav>
+            </div>
             <ol className="verses" role="list">
               {verses.map((verse) => {
                 const key = verseKey({ book, chapter: chapterNumber, verse })
-                const ja = verseText('bungo', key)
+                const ja = verseText(DEFAULT_JAPANESE, key)
+                const en = verseText(settings.englishTranslation, key)
+                const titles = [...headingsBefore(settings.englishTranslation, key), ...headingsBefore(DEFAULT_JAPANESE, key)]
                 return (
                   <li key={key}>
+                    {titles.length > 0 && <p className="verse-heading small muted">{titles.join(' · ')}</p>}
                     <button type="button" className="verse" aria-pressed={selectedKey === key} onClick={() => select(verse)}>
                       <span className="verse__num" aria-hidden="true">{verse}</span>
                       <span className="visually-hidden">Verse {verse}.</span>
-                      <span className="verse__en scripture--en">{verseText(settings.englishTranslation, key)}</span>
-                      {ja && <span className="verse__ja jp"><RubyText source={ja} furigana={settings.furigana} /></span>}
+                      {en ? <span className="verse__en scripture--en">{en}</span> : <span className="verse__en muted small">Not in this translation.</span>}
+                      {ja ? <span className="verse__ja jp"><RubyText source={ja} furigana={settings.furigana} /></span> : <span className="verse__ja muted small">Not in the Japanese text.</span>}
                     </button>
                   </li>
                 )
               })}
             </ol>
+            <RangePicker book={book} chapter={chapterNumber} verseCount={verses.length} />
           </div>
-          {selectedKey && (
-            <VerseDetail verseKey={selectedKey} onClose={() => setSearch({}, { replace: true })} />
-          )}
+          {selectedKey && <VerseDetail verseKey={selectedKey} onClose={() => setSearch({}, { replace: true })} />}
         </div>
       )}
     </div>
+  )
+}
+
+function RangePicker({ book, chapter, verseCount }: { book: string; chapter: number; verseCount: number }) {
+  const [from, setFrom] = useState(1)
+  const [to, setTo] = useState(Math.min(verseCount, 5))
+  const last = Math.min(verseCount, from + MAX_RANGE_VERSES - 1)
+  const clampedTo = Math.min(Math.max(to, from), last)
+  const id = rangePassageId({ book, chapter, from, to: clampedTo })
+  const options = Array.from({ length: verseCount }, (_, i) => i + 1)
+  return (
+    <section className="panel stack stack--tight" aria-labelledby="memorize-heading">
+      <h2 id="memorize-heading">Memorize from this chapter</h2>
+      <div className="toolbar">
+        <label className="field">
+          <span className="small muted">From verse</span>
+          <select value={from} onChange={(e) => { const v = Number(e.target.value); setFrom(v); if (to < v) setTo(v) }}>
+            {options.map((v) => <option key={v} value={v}>{v}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span className="small muted">To verse</span>
+          <select value={clampedTo} onChange={(e) => setTo(Number(e.target.value))}>
+            {options.filter((v) => v >= from && v <= last).map((v) => <option key={v} value={v}>{v}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="small muted">Up to {MAX_RANGE_VERSES} verses at a time.</p>
+      <div className="btn-row btn-row--wrap">
+        <Link className="btn" to={`/memorize/${id}/en`}>Memorize in English</Link>
+        <Link className="btn" to={`/memorize/${id}/ja`}>Memorize in 日本語</Link>
+      </div>
+    </section>
   )
 }

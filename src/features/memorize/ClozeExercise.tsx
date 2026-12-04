@@ -5,7 +5,6 @@ import { Rating, type Grade } from '../../domain/scheduler'
 import { ratingForScore } from '../../domain/grading'
 import { pickBlanks, type MemoryLevel } from '../../domain/recall'
 import { shuffle } from '../../domain/random'
-import { passages, passageVerseKeys } from '../../content/bible'
 import { Feedback } from './Feedback'
 import { distractorTiles, isTileCorrect, isTypedUnitCorrect, type VerseModel, type VerseUnit } from './verseModel'
 
@@ -15,8 +14,6 @@ interface Props {
   mode: 'choose' | 'type'
   onDone: (rating: Grade) => void
 }
-
-const allKeys = passages.flatMap(passageVerseKeys)
 
 function capForHints(rating: Grade, hints: number): Grade {
   return hints > 0 && rating === Rating.Good ? Rating.Hard : rating
@@ -30,7 +27,7 @@ export function ClozeExercise({ model, level, mode, onDone }: Props) {
   const tiles = useMemo(() => {
     if (mode !== 'choose') return []
     const answers = blanks.map((i) => model.units[i]!)
-    const extra = distractorTiles(model, answers, 3, allKeys, choice)
+    const extra = distractorTiles(model, answers, 3, choice)
     return shuffle([...answers, ...extra].map((unit, id) => ({ unit, id })), `${seed}:bank`)
   }, [model, blanks, mode, seed])
 

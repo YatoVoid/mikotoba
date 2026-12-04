@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadScripture } from '../../test-helpers'
 import { arrangeUnits, isTileCorrect, isTypedUnitCorrect, recallScore, shuffledTiles, verseModel } from './verseModel'
+
+beforeAll(() => loadScripture(['GEN', 'PSA'], { analysis: true }))
 
 const choice = { englishTranslation: 'web', japaneseTranslation: 'bungo' }
 
@@ -18,8 +21,8 @@ describe('verseModel', () => {
   })
 
   it('returns null for verses with no data', () => {
-    expect(verseModel('GEN.9.9', 'en', choice)).toBeNull()
-    expect(verseModel('GEN.9.9', 'ja', choice)).toBeNull()
+    expect(verseModel('GEN.99.99', 'en', choice)).toBeNull()
+    expect(verseModel('GEN.99.99', 'ja', choice)).toBeNull()
   })
 
   it('falls back to a known translation for unknown ids', () => {

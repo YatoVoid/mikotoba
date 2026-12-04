@@ -1,5 +1,5 @@
-import { translationById, verseText } from '../../content/bible'
-import { bungoNotes } from '../../content/bible/notes'
+import { DEFAULT_ENGLISH, DEFAULT_JAPANESE, chapterKeys, translationById, verseText } from '../../content/bible'
+import { japaneseChunks } from '../../content/bible/chunks'
 import { characterSimilarity, normalizeWord, splitWords, wordSimilarity } from '../../domain/recall'
 import { normalizeKanaAnswer, sameReading } from '../../domain/romaji'
 import { plainText, writtenReading } from '../../domain/ruby'
@@ -12,6 +12,7 @@ export interface VerseUnit {
   plain: string
   say?: string
   gloss?: string
+  machine?: boolean
   accepted: string[]
 }
 
@@ -29,29 +30,28 @@ export interface TranslationChoice {
   japaneseTranslation: string
 }
 
-const JAPANESE_FALLBACK = 'bungo'
-
 export function verseModel(key: string, language: VerseLanguage, choice: TranslationChoice): VerseModel | null {
   if (language === 'en') {
-    const translationId = translationById.get(choice.englishTranslation)?.language === 'en' ? choice.englishTranslation : 'web'
+    const translationId = translationById.get(choice.englishTranslation)?.language === 'en' ? choice.englishTranslation : DEFAULT_ENGLISH
     const text = verseText(translationId, key)
     if (!text) return null
     const units = splitWords(text).map((word): VerseUnit => ({ label: word, plain: word, accepted: [word] }))
     return { key, language, translationId, units, fullText: text, speakText: text }
   }
-  const notes = bungoNotes[key]
-  if (!notes) return null
-  const units = notes.chunks.map((chunk): VerseUnit => ({
+  const chunks = japaneseChunks(key)
+  if (!chunks || chunks.length === 0) return null
+  const units = chunks.map((chunk): VerseUnit => ({
     label: chunk.ja,
     plain: plainText(chunk.ja),
     say: chunk.say,
     gloss: chunk.en,
+    machine: chunk.origin === 'machine',
     accepted: [chunk.say, writtenReading(chunk.ja), plainText(chunk.ja)],
   }))
   return {
     key,
     language,
-    translationId: translationById.has(choice.japaneseTranslation) ? choice.japaneseTranslation : JAPANESE_FALLBACK,
+    translationId: translationById.has(choice.japaneseTranslation) ? choice.japaneseTranslation : DEFAULT_JAPANESE,
     units,
     fullText: units.map((u) => u.plain).join(''),
     speakText: units.map((u) => u.say).join(''),
@@ -71,9 +71,9 @@ export function recallScore(model: VerseModel, typed: string): number {
   return characterSimilarity(normalizeKanaAnswer(typed), model.speakText.replace(/[、。]/g, ''))
 }
 
-export function distractorTiles(model: VerseModel, blanks: VerseUnit[], count: number, allKeys: readonly string[], choice: TranslationChoice): VerseUnit[] {
+export function distractorTiles(model: VerseModel, blanks: VerseUnit[], count: number, choice: TranslationChoice): VerseUnit[] {
   const own = new Set(model.units.map((u) => normalizeWord(u.plain)))
-  const pool = allKeys
+  const pool = chapterKeys(model.key)
     .filter((k) => k !== model.key)
     .flatMap((k) => verseModel(k, model.language, choice)?.units ?? [])
     .filter((u) => normalizeWord(u.plain).length > 0 && !own.has(normalizeWord(u.plain)))

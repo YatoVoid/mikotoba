@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname
 const cache = join(root, '.cache/kanjivg')
-const manifest = JSON.parse(readFileSync(join(root, 'scripts/passages.json'), 'utf8'))
+const manifest = JSON.parse(readFileSync(join(root, 'scripts/kanji.json'), 'utf8'))
 mkdirSync(cache, { recursive: true })
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i))

@@ -2,20 +2,16 @@
 
 ## A new passage
 
-1. Add the range to `ranges` in `scripts/passages.json`.
-2. If the Japanese book has no ruby edition on Wikisource, add readings for each verse to `scripts/annotations/<book>.txt`, one verse per line: `3:16 それ{神|かみ}は...`. Add the book to `japaneseSources` if it is new.
-3. Run `npm run content`. It fails if a verse is missing or if annotated text does not match the source.
-4. Add the passage to `passages` in `src/content/bible/index.ts`.
-5. Add the book to `src/content/bible/books.ts` if it is new.
-6. Add an entry per verse to `src/content/bible/notes.ts`: chunks (ruby text, modern pronunciation, gloss), vocabulary, grammar points, modern rendering.
-7. Run `npm test`. The content tests check that chunks reproduce each verse exactly and that every pronunciation is kana.
+Any verse or range of up to 30 verses already works at `#/memorize/<BOOK>-<chapter>-<from>-<to>` with machine pronunciations. To give a passage a name on the home screen, add it to `passages` in `src/content/bible/index.ts`.
 
-## A new English translation
+To upgrade a passage to hand-written notes, add an entry per verse to `src/content/bible/notes.ts`: chunks (ruby text, modern pronunciation, gloss), vocabulary, grammar points, modern rendering. `npm test` checks that chunks reproduce each verse exactly, ruby included, and that every pronunciation is kana. Notes take precedence over machine chunks for that verse. Also add the kanji to `scripts/kanji.json` ranges if you want stroke data for them.
 
-Add an entry to `english` in `scripts/passages.json` with an eBible USFM zip URL, license and source, run `npm run content`, then import the JSON in `src/content/bible/index.ts` and add it to the `translations` array. Confirm the license permits redistribution first.
+## A new translation
+
+Add it to `pipeline/sources.json` (an eBible USFM zip for English) with its license and source, run `python3 pipeline/build.py --update-lock` and review the hash it records, then adjust `EXPECTED_VERSES` in `pipeline/build.py` and the translation list in the tests. Confirm the license permits redistribution first. See `pipeline/README.md`.
 
 ## Kana words, vocabulary, kanji
 
 - Kana reading drills: `src/content/drillWords.ts`. A word appears in a lesson only if every character has been taught.
 - Vocabulary and grammar: `src/content/foundations.ts`. Each unit needs at least three exercises (enforced by tests).
-- Kanji: `src/content/kanji.ts`, then add the character to `kanji` in `scripts/passages.json` and run `npm run content` for stroke data.
+- Kanji: `src/content/kanji.ts`, then add the character to `kanji` in `scripts/kanji.json` and run `node scripts/build-strokes.mjs` for stroke data.

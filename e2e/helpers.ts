@@ -1,4 +1,8 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
+import { setDataLoader } from '../src/content/bible/store'
+import { loadScripture } from '../src/test-helpers'
 import { kanaByChar } from '../src/content/kana'
 import { kanaToRomaji } from '../src/domain/romaji'
 
@@ -90,4 +94,9 @@ export const tilePlain = (el: Element) => {
   const clone = el.cloneNode(true) as Element
   clone.querySelectorAll('rt, rp').forEach((n) => n.remove())
   return clone.textContent?.trim() ?? ''
+}
+
+export async function loadVerseData(books: string[]) {
+  setDataLoader(async (path) => JSON.parse(await readFile(join(process.cwd(), 'public', 'data', `${path}.json`), 'utf8')))
+  await loadScripture(books)
 }

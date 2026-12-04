@@ -36,13 +36,17 @@ Rating rules are in `domain/grading.ts`: a wrong answer is Again, a correct answ
 
 Blanks are chosen with a seeded shuffle keyed on verse, language and level, so a retry shows the same gaps.
 
-English units are words. Japanese units are hand-authored chunks (`content/bible/notes.ts`), each with ruby text, a modern pronunciation in kana and an English gloss. Typed Japanese answers are romaji or kana and are converted with `domain/romaji.ts`. A chunk accepts its modern pronunciation, its written historical spelling, or its kanji.
+English units are words. Japanese units are phrases. The 15 curated verses use hand-authored chunks (`content/bible/notes.ts`) with ruby, a pronunciation and a gloss. Every other verse uses machine chunks from `public/data/bungo-analysis` (`content/bible/chunks.ts`), which have a pronunciation and no gloss, and the UI labels them as unchecked. Typed Japanese answers are romaji or kana and are converted with `domain/romaji.ts`. A chunk accepts its modern pronunciation, its written historical spelling, or its kanji.
+
+Passage ids are either curated (`gen-1-1-5`) or ad hoc ranges (`ROM-8-28-30`, at most 30 verses). Card ids are `verse-<lang>:<BOOK.chapter.verse>:recite`, so progress made on the curated passages carries over unchanged.
 
 ## Scripture data
 
-`scripts/build-bible.mjs` downloads source texts and writes `src/content/bible/{web,kjv,bungo}.json`. Japanese verses use `{base|reading}` notation for ruby. For books without a ruby edition, readings come from `scripts/annotations/*.txt`, and the script refuses to build if the annotated text differs from the Wikisource text.
+`pipeline/` (Python) downloads, hash-checks and converts the sources into `public/data/<translation>/<BOOK>.json` and `public/data/bungo-analysis/<BOOK>.json`, and writes `src/content/bible/manifest.json` (books, chapter lengths, license, source and hash per translation). See `pipeline/README.md`. Japanese verses use `{base|reading}` notation for ruby.
 
-Translations are registered in `src/content/bible/index.ts`. The reader and memorization code take translation ids from settings, so adding an English translation needs only a JSON file and a registry line.
+The app loads one book per translation on demand (`content/bible/store.ts`) through an injectable loader, so tests and Node can read from disk. Hooks `useBookData` and `useScriptureData` expose loading and error state. The manifest is bundled because it is small and needed for navigation.
+
+Translations are registered through the manifest. Adding one means adding it to `pipeline/sources.json`, running the pipeline and confirming the license permits redistribution.
 
 ## Persistence
 
@@ -50,7 +54,7 @@ Dexie tables: `cards`, `logs` (every review), `lessons`, `settings`, `backups`. 
 
 ## Offline
 
-`vite-plugin-pwa` generates a service worker that precaches the app shell and all font slices, about 7.5 MB. Japanese fonts are split by unicode range, so the browser only fetches slices it renders, but all are cached so any glyph works offline.
+`vite-plugin-pwa` generates a service worker that precaches the app shell, all font slices (about 7.5 MB) and the WEB and 文語訳 text. KJV, ASV and the analysis files are cached at runtime (stale-while-revalidate) the first time a book is opened. Japanese fonts are split by unicode range, so the browser only fetches slices it renders, but all are cached so any glyph works offline.
 
 ## Testing
 

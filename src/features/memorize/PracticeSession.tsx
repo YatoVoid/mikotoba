@@ -4,7 +4,7 @@ import { DrillRunner } from '../../components/drill/DrillRunner'
 import { chooseOptions } from '../../domain/recall'
 import type { ChoiceQuestion } from '../../domain/prompts'
 import { Rating, type Grade } from '../../domain/scheduler'
-import { passages, passageVerseKeys, verseText, type Passage } from '../../content/bible'
+import { DEFAULT_JAPANESE, chapterKeys, verseText } from '../../content/bible'
 import { ReadVerse } from './ReadVerse'
 import { RecallExercise } from './RecallExercise'
 import { verseModel, type VerseLanguage } from './verseModel'
@@ -20,24 +20,23 @@ export const PRACTICE_LABEL: Record<PracticeMode, string> = {
 }
 
 interface Props {
-  passage: Passage
+  keys: string[]
   language: VerseLanguage
   mode: PracticeMode
   onExit: () => void
 }
-
-const allKeys = passages.flatMap(passageVerseKeys)
 
 function useChoice() {
   const { settings } = useSettings()
   return { englishTranslation: settings.englishTranslation, japaneseTranslation: settings.japaneseTranslation }
 }
 
-function choiceQuestions(passage: Passage, language: VerseLanguage, mode: 'listen' | 'comprehension', english: string): ChoiceQuestion[] {
-  const pool = allKeys.map((k) => verseText(english, k) ?? '').filter(Boolean)
-  return passageVerseKeys(passage).map((key) => {
+function choiceQuestions(keys: string[], language: VerseLanguage, mode: 'listen' | 'comprehension', english: string): ChoiceQuestion[] {
+  const pool = chapterKeys(keys[0]!).map((k) => verseText(english, k) ?? '').filter(Boolean)
+  return keys.flatMap((key) => {
     const correct = verseText(english, key) ?? ''
-    const ja = verseModel(key, 'ja', { englishTranslation: english, japaneseTranslation: 'bungo' })
+    const ja = verseModel(key, 'ja', { englishTranslation: english, japaneseTranslation: DEFAULT_JAPANESE })
+    if (!correct || ((language === 'ja' || mode === 'comprehension') && !ja)) return []
     const base = {
       kind: 'choice' as const,
       cardId: `practice:${mode}:${key}`,
@@ -102,12 +101,11 @@ function Recite({ keys, language, onExit }: { keys: string[]; language: VerseLan
   )
 }
 
-export function PracticeSession({ passage, language, mode, onExit }: Props) {
+export function PracticeSession({ keys, language, mode, onExit }: Props) {
   const choice = useChoice()
-  const keys = passageVerseKeys(passage)
   const questions = useMemo(
-    () => (mode === 'listen' || mode === 'comprehension' ? choiceQuestions(passage, language, mode, choice.englishTranslation) : []),
-    [passage, language, mode, choice.englishTranslation],
+    () => (mode === 'listen' || mode === 'comprehension' ? choiceQuestions(keys, language, mode, choice.englishTranslation) : []),
+    [keys, language, mode, choice.englishTranslation],
   )
 
   return (

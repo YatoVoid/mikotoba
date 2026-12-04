@@ -1,0 +1,18 @@
+{
+  "JapBungo.zip": {
+    "sha256": "1acc5048206ba75ade77b3cb146568809a28151a53ce314cfc721d080aca75e6",
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapBungo.zip"
+  },
+  "eng-asv_usfm.zip": {
+    "sha256": "00b7b6c76cb1eb67b22ca51bd5ac13c2df526c13e1c38e78b862a7a2367f7071",
+    "url": "https://ebible.org/Scriptures/eng-asv_usfm.zip"
+  },
+  "eng-kjv_usfm.zip": {
+    "sha256": "9d37aa78180ceefd5e4aeeaedceccf16f21484e5eb17d5662e8beff31bc3d8a5",
+    "url": "https://ebible.org/Scriptures/eng-kjv_usfm.zip"
+  },
+  "engwebp_usfm.zip": {
+    "sha256": "a78b49d0faf717d128ff95ed89c237722197eaf70ba4f0c169d708795a43964d",
+    "url": "https://ebible.org/Scriptures/engwebp_usfm.zip"
+  }
+}

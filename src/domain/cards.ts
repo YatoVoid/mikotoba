@@ -57,7 +57,10 @@ export function cardsForLesson(lessonId: string): CardSpec[] {
 
 export const verseTrack = (language: 'en' | 'ja'): Track => (language === 'en' ? 'verse-en' : 'verse-ja')
 
+export const cardsForVerses = (keys: readonly string[], language: 'en' | 'ja'): CardSpec[] =>
+  keys.map((key) => spec(verseTrack(language), key, 'recite', 'recall'))
+
 export const cardsForPassage = (passage: Passage, language: 'en' | 'ja'): CardSpec[] =>
-  passageVerseKeys(passage).map((key) => spec(verseTrack(language), key, 'recite', 'recall'))
+  cardsForVerses(passageVerseKeys(passage), language)
 
 export const cardKind = (id: string) => id.split(':').at(-1) ?? ''

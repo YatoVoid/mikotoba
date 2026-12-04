@@ -1,13 +1,7 @@
-export interface BookInfo {
-  id: string
-  en: string
-  ja: string
-}
+import { bookList, type BookInfo } from './manifest'
 
-export const books: Record<string, BookInfo> = {
-  GEN: { id: 'GEN', en: 'Genesis', ja: '{創世記|そうせいき}' },
-  PSA: { id: 'PSA', en: 'Psalms', ja: '{詩篇|しへん}' },
-  JHN: { id: 'JHN', en: 'John', ja: 'ヨハネ{傳福音書|でんふくいんしょ}' },
-}
+export type { BookInfo }
 
-export const bookOrder = ['GEN', 'PSA', 'JHN']
+export const books: Record<string, BookInfo> = Object.fromEntries(bookList.map((b) => [b.id, b]))
+
+export const bookOrder = bookList.map((b) => b.id)

@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b --noEmit",
-    "content": "node scripts/build-bible.mjs && node scripts/build-strokes.mjs",
+    "content": "python3 pipeline/build.py && python3 pipeline/analyze.py && node scripts/build-strokes.mjs",
     "e2e": "playwright test",
-    "test:all": "vitest run && playwright test"
+    "test:all": "vitest run && playwright test",
+    "content:test": "python3 -m unittest discover -s pipeline/tests"
   },
   "dependencies": {
     "@fontsource/noto-sans-jp": "^5.3.1",

@@ -1,0 +1,10 @@
+[
+  {"key": "GEN.24.38", "find": "{族|`ぞく}", "replace": "{族|ぞく}", "reason": "Stray backtick inside the reading. Same defect appears in the Wikisource transcription."},
+  {"key": "LEV.21.10", "find": "{長|`をさ}", "replace": "{長|をさ}", "reason": "Stray backtick inside the reading."},
+  {"key": "1SA.28.8", "find": "{間|ま`}", "replace": "{間|ま}", "reason": "Stray backtick inside the reading."},
+  {"key": "NEH.6.6", "find": "{是|`かく}", "replace": "{是|かく}", "reason": "Stray backtick inside the reading."},
+  {"key": "NEH.12.37", "find": "{上|`うへ}", "replace": "{上|うへ}", "reason": "Stray backtick inside the reading."},
+  {"key": "1SA.31.4", "find": "{肯|がえｈん}", "replace": "肯", "reason": "Reading is corrupted in the source (contains a full-width Latin letter). The ruby mark is removed rather than guessed. Verse text is unchanged."},
+  {"key": "1KI.11.33", "find": "{法と|のり}", "replace": "{法|のり}と", "reason": "The ruby span covers a trailing kana that the reading does not belong to. Verse text is unchanged."},
+  {"key": "2SA.6.13", "find": "行](ゆき)}", "replace": "{行|ゆき}", "removesText": "](ゆき)}", "reason": "Ruby markup is corrupt (square bracket and parentheses instead of braces and a bar). The reading ゆき is present in the source and is kept."}
+]

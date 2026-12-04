@@ -13,10 +13,17 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'data/{web,bungo}/*.json'],
         globIgnores: ['**/*-{cyrillic,vietnamese,greek,latin-ext,cyrillic-ext,greek-ext}-*.woff2'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/data/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'scripture-data', cacheableResponse: { statuses: [200] } },
+          },
+        ],
       },
       manifest: {
         name: 'Mikotoba',
