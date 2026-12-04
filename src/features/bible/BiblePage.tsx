@@ -63,6 +63,7 @@ export function BiblePage() {
             aria-invalid={referenceError} aria-describedby={referenceError ? 'go-error' : undefined}
           />
           <button type="submit" className="btn">Go</button>
+          <Link className="btn btn--quiet" to="/search">Search the text</Link>
         </form>
         {referenceError && <p id="go-error" className="small error" role="alert">That reference does not exist.</p>}
         <label className="field">

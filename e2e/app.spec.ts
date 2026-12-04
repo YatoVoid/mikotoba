@@ -178,7 +178,7 @@ test.describe('Save for offline', () => {
 })
 
 test.describe('Accessibility', () => {
-  const routes = ['/', '/learn', '/learn/hira-1', '/bible/GEN/1?v=1', '/bible/ROM/8', '/progress', '/settings', '/memorize/gen-1-1-5/en', '/memorize/ROM-8-28-34/en', '/learn/copula']
+  const routes = ['/', '/learn', '/learn/hira-1', '/bible/GEN/1?v=1', '/search?t=kjv&q=love&s=1JN', '/bible/ROM/8', '/progress', '/settings', '/memorize/gen-1-1-5/en', '/memorize/ROM-8-28-34/en', '/learn/copula']
   for (const theme of ['light', 'dark'] as const) {
     test(`no axe violations in ${theme} theme`, async ({ page }) => {
       await page.goto('/#/settings')

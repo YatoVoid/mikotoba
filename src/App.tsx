@@ -11,6 +11,7 @@ import { ReviewPage } from './features/review/ReviewPage'
 import { BiblePage } from './features/bible/BiblePage'
 import { MemorizePage } from './features/memorize/MemorizePage'
 import { ProgressPage } from './features/progress/ProgressPage'
+import { SearchPage } from './features/search/SearchPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
 const NAV = [
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="review" element={<ReviewPage />} />
             <Route path="bible" element={<BiblePage />} />
             <Route path="bible/:book/:chapter" element={<BiblePage />} />
+            <Route path="search" element={<SearchPage />} />
             <Route path="memorize/:passageId/:lang" element={<MemorizePage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="settings" element={<SettingsPage />} />

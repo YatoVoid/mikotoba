@@ -64,6 +64,10 @@ export function verseText(translationId: string, key: string): string | undefine
   return peek<BookData>(textPath(translationId, bookId))?.verses[local]
 }
 
+export function bookVerses(translationId: string, bookId: string): Record<string, string> | undefined {
+  return peek<BookData>(textPath(translationId, bookId))?.verses
+}
+
 export function headingsBefore(translationId: string, key: string): string[] {
   const { bookId, local } = splitKey(key)
   return peek<BookData>(textPath(translationId, bookId))?.headings[local] ?? []

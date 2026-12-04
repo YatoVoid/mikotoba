@@ -50,6 +50,10 @@ The app loads one book per translation on demand (`content/bible/store.ts`) thro
 
 Translations are registered through the manifest. Adding one means adding it to `pipeline/sources.json`, running the pipeline and confirming the license permits redistribution.
 
+## Search
+
+`content/bible/search.ts` is pure: `buildIndex` stores one normalized string per verse (two for Japanese: the text, and the text with ruby replaced by its reading, katakana folded to hiragana), `searchIndex` requires every term in at least one variant, and `highlightRanges` rebuilds a per-character offset map only for the verses being displayed, so the index does not hold offset arrays for 31,000 verses. English normalization lowercases, strips accents and treats curly and straight apostrophes alike. Queries are matched as literal substrings, never as regular expressions. `features/search/SearchPage.tsx` keeps the query, translation, scope and whole-words flag in the URL and loads only the books in scope.
+
 ## Persistence
 
 Dexie tables: `cards`, `logs` (every review), `lessons`, `settings`, `backups`. Settings are validated with Zod on read and write, and invalid stored values fall back to defaults. Import validates the whole file with Zod before it clears anything.
